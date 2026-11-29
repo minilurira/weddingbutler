@@ -6,7 +6,7 @@ create extension if not exists pgcrypto;
 create table if not exists reservations (
   id uuid primary key default gen_random_uuid(),
   booking_no text not null unique,
-  plan text not null check (plan in ('small', 'standard', 'premium')),
+  plan text not null check (plan in ('small', 'smallboth', 'standard', 'premium', 'special')),
   ceremony_year int not null,
   ceremony_month int not null,
   ceremony_day int not null,
@@ -38,6 +38,12 @@ create index if not exists reservations_created_at_idx on reservations (created_
 -- Migration: existing deployments created before the "email" column existed
 -- (Inicis V2 requires a buyer email on requestPayment). Safe to re-run.
 alter table reservations add column if not exists email text not null default '';
+
+-- Migration (2026-10-14): 축의대 구분. 'groom' | 'bride' | 'both'(프리미엄). 이전 예약은 null.
+alter table reservations add column if not exists side text;
+
+-- Migration (2026-10-20): 고객이 예약 때 남기는 요청 사항(선택). 없으면 null.
+alter table reservations add column if not exists memo text;
 
 create table if not exists contact_messages (
   id uuid primary key default gen_random_uuid(),
@@ -87,3 +93,8 @@ create table if not exists approval_requests (
 create index if not exists approval_requests_status_idx on approval_requests (status);
 
 alter table approval_requests enable row level security;
+
+-- Migration (2026-10-24): 스페셜 예약 링크. 자세한 적용 방법은 supabase/special.sql 참고.
+--   alter table reservations drop constraint if exists reservations_plan_check;
+--   alter table reservations add constraint reservations_plan_check check (plan in ('small','standard','premium','special'));
+--   alter table reservations add column if not exists special_token text;

@@ -1,6 +1,7 @@
-import type { PlanKey } from "@/lib/plans";
-import { PLANS } from "@/lib/plans";
+import type { EnvelopeMode, PaymentType, PlanKey, Side } from "@/lib/plans";
+import { PAYMENT_TYPES, PLANS, travelRegionOf } from "@/lib/plans";
 
+import { logError } from "@/lib/error-log";
 export interface AdminSyncInput {
   bookingNo: string;
   plan: PlanKey;
@@ -9,13 +10,22 @@ export interface AdminSyncInput {
   day: number;
   time: string;
   name: string;
+  side: Side | null;
   phone: string;
-  email: string;
   venue: string;
+  customerMemo: string | null;
+  source?: string | null;
   guests: number;
-  extraButlers: number;
   payMethod: string;
   depositAmount: number;
+  paymentType: PaymentType;
+  extraButlers: number;
+  totalAmount: number;
+  onsiteAmount: number;
+  /** TRAVEL_REGIONS key (없으면 null) */
+  region?: string | null;
+  travelFee?: number;
+  envelopeMode?: EnvelopeMode | null;
 }
 
 function pad(n: number) {
@@ -48,22 +58,67 @@ export async function syncReservationToAdmin(input: AdminSyncInput): Promise<voi
         externalId: input.bookingNo,
         customer,
         couple: input.name.trim(),
+        side: input.side ?? undefined,
         phone: input.phone.trim(),
-        email: input.email?.trim() ?? "",
         weddingDate: `${input.year}-${pad(input.month)}-${pad(input.day)}`,
         weddingTime: input.time,
         venue: input.venue?.trim() || "미정",
         guestCount: input.guests,
-        extraButlers: input.extraButlers ?? 0,
         plan: PLANS[input.plan].name,
-        memo: `결제 수단: ${input.payMethod}`,
+        customerMemo: input.customerMemo?.trim() || undefined,
+        source: input.source?.trim() || undefined,
+        memo: `결제 수단: ${input.payMethod} · ${PAYMENT_TYPES[input.paymentType].name}`,
         paidAmount: input.depositAmount,
+        paymentType: input.paymentType,
+        extraButlers: input.extraButlers,
+        totalAmount: input.totalAmount,
+        onsiteAmount: input.onsiteAmount,
+        region: travelRegionOf(input.region)?.name ?? undefined,
+        travelFee: input.travelFee ?? 0,
+        envelopeMode: input.envelopeMode ?? undefined,
       }),
     });
     if (!res.ok) {
-      console.error(`[admin-sync] admin API responded ${res.status} for ${input.bookingNo}`, await res.text());
+      logError(`[admin-sync] admin API responded ${res.status} for ${input.bookingNo}`, await res.text());
     }
   } catch (err) {
-    console.error(`[admin-sync] failed to reach admin API for ${input.bookingNo}`, err);
+    logError(`[admin-sync] failed to reach admin API for ${input.bookingNo}`, err);
+  }
+}
+
+export interface InquiryNoticeInput {
+  name: string;
+  phone: string;
+  ceremonyDate: string | null;
+  area: string | null;
+  topic: string;
+  message: string;
+}
+
+/**
+ * Ask the 어드민 to post a 신규 문의 notice to the same KakaoWork room as new
+ * reservations (the bot key lives only in the admin). Never throws - the
+ * inquiry is already saved, so a failed notice only logs.
+ */
+export async function notifyAdminOfInquiry(input: InquiryNoticeInput): Promise<void> {
+  const url = process.env.ADMIN_API_URL;
+  const apiKey = process.env.ADMIN_API_KEY;
+  if (!url || !apiKey) {
+    console.warn("[admin-sync] ADMIN_API_URL/ADMIN_API_KEY not set - skipping inquiry notice.");
+    return;
+  }
+
+  try {
+    const res = await fetch(`${new URL(url).origin}/api/public/inquiries`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify(input),
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      logError(`[admin-sync] inquiry notice responded ${res.status}`, await res.text());
+    }
+  } catch (err) {
+    logError("[admin-sync] failed to send inquiry notice", err);
   }
 }

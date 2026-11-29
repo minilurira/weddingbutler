@@ -4,14 +4,31 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { fontDisplay, fontSerif } from "@/lib/style";
 import { useReservation } from "@/components/ReservationProvider";
+import { trackKakaoChatClick } from "@/lib/analytics";
+import { FloatingCta, KakaoIcon, KAKAO_CHAT_URL } from "@/components/FloatingCta";
 
-const NAV = [
-  { href: "/service", label: "서비스" },
-  { href: "/pricing", label: "가격안내" },
-  { href: "/contact", label: "문의하기" },
-] as const;
+type NavKey = "service" | "pricing" | "ceo" | "invitation" | "myinvitation" | "contact" | "lookup";
+interface NavItem { href: string; label: string; key: NavKey; children?: { href: string; label: string; key: NavKey }[] }
 
-export function Header({ active }: { active?: "service" | "pricing" | "contact" }) {
+// "무료 청첩장" 아래에 "내 청첩장"(만든 청첩장 관리·대시보드)을 하위 메뉴로 둔다
+const NAV: NavItem[] = [
+  { href: "/service", label: "서비스", key: "service" },
+  { href: "/pricing", label: "가격안내", key: "pricing" },
+  { href: "/ceo", label: "대표버틀러 소개", key: "ceo" },
+  {
+    href: "/invitation",
+    label: "무료 청첩장",
+    key: "invitation",
+    children: [
+      { href: "/invitation", label: "무료 청첩장 소개", key: "invitation" },
+      { href: "/invitation/new", label: "내 청첩장", key: "myinvitation" },
+    ],
+  },
+  { href: "/contact", label: "문의하기", key: "contact" },
+  { href: "/reservation/lookup", label: "예약조회", key: "lookup" },
+];
+
+export function Header({ active }: { active?: NavKey }) {
   const { openModal } = useReservation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [testKey, setTestKey] = useState<string | null>(null);
@@ -34,7 +51,9 @@ export function Header({ active }: { active?: "service" | "pricing" | "contact" 
     if (testKey) openModal(undefined, { test: true, testKey });
   }
 
+  // 플로팅 버튼은 header 밖에 둔다 (header의 backdrop-filter가 position:fixed 기준을 바꾸기 때문)
   return (
+    <>
     <header
       style={{
         position: "sticky",
@@ -77,16 +96,56 @@ export function Header({ active }: { active?: "service" | "pricing" | "contact" 
         </Link>
         <div data-mq="nav-menu" style={{ display: "flex", alignItems: "center", gap: 28 }}>
           <div style={{ display: "flex", gap: 26, fontSize: 14, fontWeight: 500 }}>
-            {NAV.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                style={{ color: active === item.href.slice(1) ? "#A9647E" : "#473A3F" }}
-              >
-                {item.label}
-              </Link>
-            ))}
+            {NAV.map((item) =>
+              item.children ? (
+                <div key={item.href} className="nav-dd">
+                  <Link
+                    href={item.href}
+                    aria-haspopup="true"
+                    style={{ color: active === item.key || active === "myinvitation" ? "#A9647E" : "#473A3F", whiteSpace: "nowrap" }}
+                  >
+                    {item.label} <span aria-hidden="true" style={{ fontSize: 10, opacity: 0.6 }}>▾</span>
+                  </Link>
+                  <div className="nav-dd-menu">
+                    <div className="nav-dd-box">
+                      {item.children.map((c) => (
+                        <Link key={c.href} href={c.href} style={{ color: active === c.key ? "#A9647E" : "#473A3F" }}>
+                          {c.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  style={{ color: active === item.key ? "#A9647E" : "#473A3F", whiteSpace: "nowrap" }}
+                >
+                  {item.label}
+                </Link>
+              ),
+            )}
           </div>
+          <div style={{ display: "flex", gap: 8 }}>
+          <a
+            href={KAKAO_CHAT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackKakaoChatClick("gnb")}
+            className="btn-line-hover"
+            style={{
+              border: "1px solid #33232A",
+              color: "#33232A",
+              padding: "11px 20px",
+              borderRadius: 999,
+              fontSize: 14,
+              fontWeight: 500,
+              letterSpacing: "0.02em",
+            }}
+          >
+            예약문의
+          </a>
           <button
             onClick={() => openModal()}
             style={{
@@ -104,6 +163,7 @@ export function Header({ active }: { active?: "service" | "pricing" | "contact" 
           >
             예약하기
           </button>
+          </div>
           {testKey && (
             <button
               onClick={openTestPayment}
@@ -157,36 +217,82 @@ export function Header({ active }: { active?: "service" | "pricing" | "contact" 
           }}
         >
           {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setMenuOpen(false)}
-              style={{
-                padding: "16px 4px",
-                fontSize: 16,
-                color: active === item.href.slice(1) ? "#A9647E" : "#473A3F",
-                borderBottom: "1px solid #EBDCE0",
-              }}
-            >
-              {item.label}
-            </Link>
+            <div key={item.href} style={{ display: "flex", flexDirection: "column" }}>
+              <Link
+                href={item.href}
+                onClick={() => setMenuOpen(false)}
+                style={{
+                  padding: "16px 4px",
+                  fontSize: 16,
+                  color: active === item.key ? "#A9647E" : "#473A3F",
+                  borderBottom: item.children ? "none" : "1px solid #EBDCE0",
+                }}
+              >
+                {item.label}
+              </Link>
+              {item.children && (
+                <div style={{ display: "flex", flexDirection: "column", paddingBottom: 6, borderBottom: "1px solid #EBDCE0" }}>
+                  {item.children
+                    .filter((c) => c.href !== item.href)
+                    .map((c) => (
+                      <Link
+                        key={c.href}
+                        href={c.href}
+                        onClick={() => setMenuOpen(false)}
+                        style={{ padding: "10px 4px 10px 20px", fontSize: 15, color: active === c.key ? "#A9647E" : "#6B5A60" }}
+                      >
+                        <span aria-hidden="true" style={{ color: "#C9AEB8", marginRight: 8 }}>└</span>
+                        {c.label}
+                      </Link>
+                    ))}
+                </div>
+              )}
+            </div>
           ))}
+          <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
           <button
             onClick={openBookingFromMenu}
             style={{
-              marginTop: 16,
+              flex: 1,
               textAlign: "center",
               background: "#33232A",
               color: "#F3E9EB",
-              padding: 16,
+              padding: "11px 0",
               border: "none",
               borderRadius: 999,
-              fontSize: 15,
+              fontSize: 14,
+              fontWeight: 500,
               cursor: "pointer",
             }}
           >
             예약하기
           </button>
+          <a
+            href={KAKAO_CHAT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => {
+              setMenuOpen(false);
+              trackKakaoChatClick("gnb_mobile");
+            }}
+            style={{
+              flex: 1,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 6,
+              background: "#FEE500",
+              color: "#191919",
+              padding: "11px 0",
+              borderRadius: 999,
+              fontSize: 14,
+              fontWeight: 500,
+            }}
+          >
+            <KakaoIcon size={15} />
+            예약문의
+          </a>
+          </div>
           {testKey && (
             <button
               onClick={() => {
@@ -211,5 +317,7 @@ export function Header({ active }: { active?: "service" | "pricing" | "contact" 
         </div>
       )}
     </header>
+    <FloatingCta />
+    </>
   );
 }

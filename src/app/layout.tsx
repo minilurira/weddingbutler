@@ -3,19 +3,22 @@ import { cormorant, notoSansKr, notoSerifKr } from "@/lib/fonts";
 import { fontSans } from "@/lib/style";
 import { ReservationProvider } from "@/components/ReservationProvider";
 import { LocalBusinessJsonLd } from "@/components/LocalBusinessJsonLd";
-import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo";
+import { GoogleTagManager } from "@/components/GoogleTagManager";
+import { GoogleAnalytics } from "@/components/GoogleAnalytics";
+import { GTM_ID, OG_IMAGE, SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} | 축의대 대행 서비스`,
+    default: SITE_TITLE,
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
-  keywords: ["웨딩버틀러", "축의대", "축의대 대행", "축의금 접수", "결혼식 축의대", "웨딩 하객 접수"],
+  keywords: SITE_KEYWORDS,
   alternates: {
     canonical: "/",
+    types: { "application/rss+xml": "/guide/rss.xml" },
   },
   icons: {
     icon: "/favicon-wb.png",
@@ -26,13 +29,13 @@ export const metadata: Metadata = {
     locale: "ko_KR",
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: `${SITE_NAME} | 축의대 대행 서비스`,
+    title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     images: [{ url: OG_IMAGE, width: 1376, height: 768, alt: SITE_NAME }],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} | 축의대 대행 서비스`,
+    title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     images: [OG_IMAGE],
   },
@@ -45,6 +48,7 @@ export const metadata: Metadata = {
     other: {
       "naver-site-verification":
         process.env.NEXT_PUBLIC_NAVER_SITE_VERIFICATION || "d714f906d1ed62c2d1468a07a7e41f032cf2126b",
+      "msvalidate.01": "D4E50752609221D961F50D4274E87D4C",
     },
   },
 };
@@ -57,6 +61,16 @@ export default function RootLayout({
   return (
     <html lang="ko" className={`${notoSansKr.variable} ${notoSerifKr.variable} ${cormorant.variable}`}>
       <body style={{ fontFamily: fontSans }}>
+        <noscript>
+          <iframe
+            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          />
+        </noscript>
+        <GoogleTagManager />
+        <GoogleAnalytics />
         <LocalBusinessJsonLd />
         <ReservationProvider>{children}</ReservationProvider>
       </body>

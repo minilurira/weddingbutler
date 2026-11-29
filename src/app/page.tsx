@@ -5,7 +5,12 @@ import { Reveal } from "@/components/Reveal";
 import { OpenModalButton } from "@/components/OpenModalButton";
 import { FaqAccordion } from "@/components/home/FaqAccordion";
 import { PriceTeaserCards } from "@/components/home/PriceTeaserCards";
+import { ReviewMarquee } from "@/components/home/ReviewMarquee";
+import { RecordShowcase } from "@/components/home/RecordShowcase";
+import { HomePopup } from "@/components/home/HomePopup";
+import Link from "next/link";
 import { fontDisplay, fontSerif } from "@/lib/style";
+import { HOME_FAQS } from "@/lib/home-faq";
 
 const SERVICE_STEPS = [
   "축의금 접수 및 방명록 안내 · 답례품 전달",
@@ -19,10 +24,35 @@ const HOW_IT_WORKS = [
   { n: "1", tag: "ONLINE", title: "날짜 선택 · 결제", body: "홈페이지에서 예식 날짜와 시간, 요금제를 고르고 바로 결제하면 예약이 확정됩니다." },
   { n: "2", tag: "D-7", title: "사전 상담", body: "담당 매니저가 예식장 구조, 답례품, 양가 요청사항을 전화·카카오톡으로 확인합니다." },
   { n: "3", tag: "D-DAY", title: "현장 운영", body: "예식 1시간 전 도착해 접수대를 세팅합니다. 받은 식권을 함께 세고 시작하며, 봉투를 받는 즉시 번호를 붙이고 기록합니다." },
-  { n: "4", tag: "FINISH", title: "정산 · 인계", body: "버틀러 2명이 번호·장부·봉투 매수를 맞춰 보고, 잔금 결제 후 지정하신 인수자께 직접 전달합니다." },
+  { n: "4", tag: "FINISH", title: "정산 · 인계", body: "버틀러 2명이 번호·장부·봉투 매수를 맞춰 보고, 남은 금액이 있으면 현장 결제 후 지정하신 인수자께 직접 전달합니다." },
 ];
 
 const REVIEWS = [
+  {
+    quote: "현금이 많이 오가는 자리라 내심 불안했는데, 2인 교차 검수에 카메라 기록까지 철저하게 진행해 주셔서 마음 푹 놓고 예식에만 집중할 수 있었습니다.",
+    who: "김○○ · 신랑",
+    tag: "스탠다드 · 여의도",
+  },
+  {
+    quote: "부모님께서 처음엔 대행 서비스를 낯설어하셨는데, 단정한 정장 차림과 호텔급 응대를 보시고는 하객 대접을 제대로 했다며 가장 만족해하셨어요.",
+    who: "최○○ · 신부",
+    tag: "프리미엄 · 수원",
+  },
+  {
+    quote: "소규모 웨딩이라 지인에게 접수대를 부탁하기가 참 미안했어요. 스몰케어 요금제로 부담 없이 이용했는데, 식권 배부부터 답례품 안내까지 완벽했습니다.",
+    who: "강○○ · 신부",
+    tag: "스몰케어 · 성동",
+  },
+  {
+    quote: "식이 끝나고 바로 받아본 엑셀 리포트 덕분에 양가 정산이 10분 만에 끝났습니다. 지정해 둔 가족에게 안전하게 인계해 주셔서 정말 든든했어요.",
+    who: "윤○○ · 신랑",
+    tag: "스탠다드 · 송파",
+  },
+  {
+    quote: "접수대에 서면 밥도 제대로 못 먹는 경우가 많은데, 웨딩버틀러 덕분에 제 친구들도 편하게 식을 즐길 수 있어서 미안함을 덜었습니다.",
+    who: "홍○○ · 신부",
+    tag: "스탠다드 · 분당",
+  },
   {
     quote:
       "사촌동생에게 부탁하려다 웨딩버틀러로 바꿨는데, 그날 제일 잘한 선택이었어요. 하객분들이 축의대가 호텔 같다고 하시더라고요.",
@@ -42,51 +72,51 @@ const REVIEWS = [
   },
 ];
 
+const FAQ_LD = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: HOME_FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+};
+
 const SEOUL_TAGS = ["강남 · 서초", "송파 · 강동", "여의도 · 영등포", "종로 · 중구", "마포 · 서대문", "용산 · 성동", "노원 · 강북", "그 외 전 지역"];
 const GYEONGGI_TAGS = ["성남 · 분당", "수원 · 용인", "고양 · 파주", "부천 · 광명", "안양 · 과천", "하남 · 남양주", "화성 · 평택", "그 외 전 지역"];
 
 export default function HomePage() {
   return (
     <div style={{ width: "100%", overflowX: "hidden", background: "#F3E9EB" }}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_LD) }} />
       <Header />
+      <HomePopup />
 
-      <section
-        id="top"
-        data-mq="hero"
-        style={{
-          position: "relative",
-          minHeight: 640,
-          display: "flex",
-          alignItems: "center",
-          backgroundImage:
-            "linear-gradient(90deg, rgba(18,18,18,0.82) 0%, rgba(28,28,28,0.52) 55%, rgba(40,40,40,0.18) 100%), url('/img/hero-desk.jpeg')",
-          backgroundSize: "cover",
-          backgroundPosition: "center right",
-        }}
-      >
-        <div style={{ maxWidth: 1180, margin: "0 auto", padding: "clamp(64px,11vw,110px) clamp(18px,5vw,24px)", width: "100%" }}>
-          <Reveal style={{ maxWidth: 620 }}>
-            <p style={{ fontFamily: fontDisplay, fontSize: 15, letterSpacing: "0.42em", color: "#E9CAD1", margin: "0 0 22px" }}>
+      <section id="top" data-mq="hero" className="hero">
+        <div className="hero-bg" aria-hidden="true" />
+        <div className="hero-inner" style={{ maxWidth: 1180, margin: "0 auto", width: "100%" }}>
+          <Reveal style={{ maxWidth: 580 }}>
+            <p className="hero-eyebrow" style={{ fontFamily: fontDisplay, color: "#E9CAD1", margin: 0 }}>
               FOR YOUR MOST PRECIOUS DAY
             </p>
-            <h1 style={{ fontFamily: fontSerif, fontSize: "clamp(30px,6.8vw,52px)", lineHeight: 1.34, fontWeight: 600, color: "#FFFFFF", margin: "0 0 24px", letterSpacing: "-0.02em" }}>
+            <h1 className="hero-title" style={{ fontFamily: fontSerif, fontWeight: 400, color: "#FFFFFF", margin: 0, letterSpacing: "-0.02em" }}>
+              <span className="hero-kicker" style={{ display: "block", fontWeight: 500, letterSpacing: "0.04em", color: "#E9CAD1" }}>
+                축의대 업체 · 축의대행 웨딩버틀러
+              </span>
               축의대는 맡기고,
-              <br />두 분은 웃기만 하세요
+              <br />
+              <span style={{ color: "#F2D3DB" }}>두 분은 웃기만 하세요</span>
             </h1>
-            <p style={{ fontSize: 17, lineHeight: 1.9, color: "#F3E9EB", margin: "0 0 38px", maxWidth: 500 }}>
+            <p className="hero-desc" style={{ color: "rgba(255,255,255,0.84)", margin: 0, maxWidth: 470 }}>
               전문 교육을 받은 웨딩버틀러가 축의금 접수부터 정산까지 책임집니다. 가족·친구에게 부탁하지 않아도 되는 가장 깔끔한 방법.
             </p>
-            <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+            <div className="hero-cta">
               <OpenModalButton
                 className="btn-accent-hover"
-                style={{ background: "#A9647E", color: "#FFFFFF", padding: "17px 36px", border: "none", borderRadius: 999, fontSize: 16, fontWeight: 500, cursor: "pointer" }}
+                style={{ background: "#A9647E", color: "#FFFFFF", padding: "17px 34px", border: "none", borderRadius: 999, fontSize: 16, fontWeight: 500, cursor: "pointer" }}
               >
                 날짜 확인하고 예약하기
               </OpenModalButton>
               <a
                 href="#price"
                 className="btn-outline-hover"
-                style={{ border: "1px solid rgba(255,255,255,0.55)", color: "#FFFFFF", padding: "17px 32px", borderRadius: 999, fontSize: 16, fontWeight: 400 }}
+                style={{ border: "1px solid rgba(255,255,255,0.5)", background: "rgba(255,255,255,0.06)", color: "#FFFFFF", padding: "17px 30px", borderRadius: 999, fontSize: 16, fontWeight: 400, textAlign: "center" }}
               >
                 요금제 보기
               </a>
@@ -128,8 +158,8 @@ export default function HomePage() {
         <div style={{ maxWidth: 1180, margin: "0 auto" }}>
           <Reveal style={{ textAlign: "center", marginBottom: 64 }}>
             <p style={{ fontFamily: fontDisplay, fontSize: 14, letterSpacing: "0.4em", color: "#A9647E", margin: "0 0 16px" }}>WHY WEDDING BUTLER</p>
-            <h2 style={{ fontFamily: fontSerif, fontSize: "clamp(26px,5vw,38px)", fontWeight: 600, margin: "0 0 18px", letterSpacing: "-0.02em" }}>축의대에 세울 사람, 아직 못 정하셨나요</h2>
-            <p style={{ fontSize: 16, lineHeight: 1.9, color: "#6B5A60", margin: 0 }}>가장 바쁜 날, 가장 예민한 자리입니다. 웨딩버틀러가 대신 지킵니다.</p>
+            <h2 style={{ fontFamily: fontSerif, fontSize: "clamp(26px,5vw,38px)", fontWeight: 400, margin: "0 0 18px", letterSpacing: "-0.025em" }}>축의대에 세울 사람, 아직 못 정하셨나요</h2>
+            <p style={{ fontSize: 16, lineHeight: 1.9, color: "#5E4D53", fontWeight: 300, margin: 0 }}>가장 바쁜 날, 가장 예민한 자리입니다. 웨딩버틀러가 대신 지킵니다.</p>
           </Reveal>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 22 }}>
@@ -139,9 +169,9 @@ export default function HomePage() {
               { n: "03", title: "첫인상은 축의대에서", body: "호텔 서비스 기준의 응대 교육을 이수한 매니저가 정장·화이트 글러브 차림으로 하객을 맞이합니다.", delay: 250 },
             ].map((c) => (
               <Reveal key={c.n} delay={c.delay}>
-                <div className="card-hover-border" style={{ background: "#FFFFFF", border: "1px solid #E7D5DA", borderRadius: 4, padding: "40px 34px" }}>
+                <div className="card-hover-border card-glow" style={{ background: "#FFFFFF", border: "1px solid #E7D5DA", borderRadius: 4, padding: "40px 34px", animationDelay: `${(c.delay - 50) * 5}ms` }}>
                   <div style={{ fontFamily: fontDisplay, fontSize: 34, color: "#E9CAD1", lineHeight: 1 }}>{c.n}</div>
-                  <h3 style={{ fontFamily: fontSerif, fontSize: 21, fontWeight: 600, margin: "20px 0 14px" }}>{c.title}</h3>
+                  <h3 style={{ fontFamily: fontSerif, fontSize: 21, fontWeight: 500, margin: "20px 0 14px" }}>{c.title}</h3>
                   <p style={{ fontSize: 15, lineHeight: 1.95, color: "#6B5A60", margin: 0 }}>{c.body}</p>
                 </div>
               </Reveal>
@@ -162,7 +192,7 @@ export default function HomePage() {
             </div>
             <div>
               <p style={{ fontFamily: fontDisplay, fontSize: 14, letterSpacing: "0.4em", color: "#A9647E", margin: "0 0 18px" }}>SERVICE SCOPE</p>
-              <h2 style={{ fontFamily: fontSerif, fontSize: "clamp(24px,4.8vw,34px)", fontWeight: 600, margin: "0 0 30px", lineHeight: 1.4, letterSpacing: "-0.02em" }}>
+              <h2 style={{ fontFamily: fontSerif, fontSize: "clamp(24px,4.8vw,34px)", fontWeight: 400, margin: "0 0 30px", lineHeight: 1.4, letterSpacing: "-0.025em" }}>
                 예식 당일, 이 모든 것을
                 <br />대신 해드립니다
               </h2>
@@ -192,7 +222,7 @@ export default function HomePage() {
         <div style={{ maxWidth: 1180, margin: "0 auto" }}>
           <Reveal style={{ textAlign: "center", marginBottom: 60 }}>
             <p style={{ fontFamily: fontDisplay, fontSize: 14, letterSpacing: "0.4em", color: "#A9647E", margin: "0 0 16px" }}>HOW IT WORKS</p>
-            <h2 style={{ fontFamily: fontSerif, fontSize: "clamp(26px,5vw,38px)", fontWeight: 600, margin: 0, letterSpacing: "-0.02em" }}>예약부터 정산까지, 네 단계</h2>
+            <h2 style={{ fontFamily: fontSerif, fontSize: "clamp(26px,5vw,38px)", fontWeight: 400, margin: 0, letterSpacing: "-0.025em" }}>예약부터 정산까지, 네 단계</h2>
           </Reveal>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 20 }}>
             {HOW_IT_WORKS.map((s, i) => (
@@ -204,7 +234,7 @@ export default function HomePage() {
                     </span>
                     <span style={{ fontSize: 12, letterSpacing: "0.2em", color: "#9A8189" }}>{s.tag}</span>
                   </div>
-                  <h3 style={{ fontFamily: fontSerif, fontSize: 19, fontWeight: 600, margin: "0 0 12px" }}>{s.title}</h3>
+                  <h3 style={{ fontFamily: fontSerif, fontSize: 19, fontWeight: 500, margin: "0 0 12px" }}>{s.title}</h3>
                   <p style={{ fontSize: 14, lineHeight: 1.85, color: "#6B5A60", margin: 0 }}>{s.body}</p>
                 </div>
               </Reveal>
@@ -213,12 +243,14 @@ export default function HomePage() {
         </div>
       </section>
 
+      <RecordShowcase />
+
       <section
         id="price"
         data-mq="parallax"
         style={{
           padding: "clamp(64px,11vw,120px) clamp(18px,5vw,24px)",
-          backgroundImage: "linear-gradient(rgba(243,233,235,0.72), rgba(243,233,235,0.82)), url('/img/hall.png')",
+          backgroundImage: "linear-gradient(rgba(243,233,235,0.72), rgba(243,233,235,0.82)), url('/img/hall.jpg')",
           backgroundSize: "cover",
           backgroundPosition: "center",
           backgroundAttachment: "fixed",
@@ -227,14 +259,14 @@ export default function HomePage() {
         <div style={{ maxWidth: 1180, margin: "0 auto" }}>
           <Reveal style={{ textAlign: "center", marginBottom: 56 }}>
             <p style={{ fontFamily: fontDisplay, fontSize: 14, letterSpacing: "0.4em", color: "#A9647E", margin: "0 0 16px" }}>PRICE</p>
-            <h2 style={{ fontFamily: fontSerif, fontSize: "clamp(26px,5vw,38px)", fontWeight: 600, margin: "0 0 16px", letterSpacing: "-0.02em" }}>하객 규모에 맞춰 고르세요</h2>
-            <p style={{ fontSize: 15, lineHeight: 1.9, color: "#6B5A60", margin: 0 }}>모든 금액은 부가세 포함입니다. 자세한 금액과 비교표는 가격 안내 페이지에서 확인하세요.</p>
+            <h2 style={{ fontFamily: fontSerif, fontSize: "clamp(26px,5vw,38px)", fontWeight: 400, margin: "0 0 16px", letterSpacing: "-0.025em" }}>하객 규모에 맞춰 고르세요</h2>
+            <p style={{ fontSize: 15, lineHeight: 1.9, color: "#5E4D53", fontWeight: 300, margin: 0 }}>모든 금액은 부가세 포함입니다. 자세한 금액과 비교표는 가격 안내 페이지에서 확인하세요.</p>
           </Reveal>
 
           <PriceTeaserCards />
 
           <p style={{ textAlign: "center", fontSize: 13, color: "#9A8189", margin: "32px 0 0", lineHeight: 1.8 }}>
-            추가 하객 요금은 예식 후 실제 접수 인원 기준으로 정산되며, 차액은 예식 다음 영업일에 청구·환불됩니다.
+            추가 하객 요금은 예식 후 실제 접수 인원 기준으로 정산되며, 차액은 예식 다음 영업일에 청구됩니다.
           </p>
           <div style={{ textAlign: "center", marginTop: 38 }}>
             <a
@@ -252,8 +284,8 @@ export default function HomePage() {
         <div style={{ maxWidth: 1180, margin: "0 auto" }}>
           <Reveal style={{ textAlign: "center", marginBottom: 56 }}>
             <p style={{ fontFamily: fontDisplay, fontSize: 14, letterSpacing: "0.4em", color: "#A9647E", margin: "0 0 16px" }}>SERVICE AREA</p>
-            <h2 style={{ fontFamily: fontSerif, fontSize: "clamp(26px,5vw,38px)", fontWeight: 600, margin: "0 0 16px", letterSpacing: "-0.02em" }}>서울 전역 · 경기 전역 출장</h2>
-            <p style={{ fontSize: 16, lineHeight: 1.9, color: "#6B5A60", margin: 0 }}>수도권 어느 예식장이든 웨딩버틀러가 찾아갑니다.</p>
+            <h2 style={{ fontFamily: fontSerif, fontSize: "clamp(26px,5vw,38px)", fontWeight: 400, margin: "0 0 16px", letterSpacing: "-0.025em" }}>서울 전역 · 경기 전역 출장</h2>
+            <p style={{ fontSize: 16, lineHeight: 1.9, color: "#5E4D53", fontWeight: 300, margin: 0 }}>수도권 어느 예식장이든 웨딩버틀러가 찾아갑니다.</p>
           </Reveal>
 
           <Reveal delay={100} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px,1fr))", gap: 22 }}>
@@ -267,31 +299,60 @@ export default function HomePage() {
           </Reveal>
 
           <p style={{ textAlign: "center", fontSize: 13, color: "#9A8189", margin: "28px 0 0", lineHeight: 1.8 }}>
-            ※ 본사(성남 분당) 기준 이동 거리에 따라 출장비가 추가될 수 있으며, 금액은 예약 후 사전 상담 시 안내드립니다.
+            ※ 서울·경기·인천 외 지역은 이동 거리에 따라 출장비 5~15만원이 추가되며, 예약 화면에서 지역을 고르면 금액이 바로 표시됩니다.
           </p>
         </div>
       </section>
 
-      <section id="review" style={{ padding: "clamp(64px,11vw,120px) clamp(18px,5vw,24px)" }}>
-        <div style={{ maxWidth: 1180, margin: "0 auto" }}>
-          <Reveal style={{ textAlign: "center", marginBottom: 56 }}>
-            <p style={{ fontFamily: fontDisplay, fontSize: 14, letterSpacing: "0.4em", color: "#A9647E", margin: "0 0 16px" }}>REAL REVIEWS</p>
-            <h2 style={{ fontFamily: fontSerif, fontSize: "clamp(26px,5vw,38px)", fontWeight: 600, margin: 0, letterSpacing: "-0.02em" }}>예식을 마친 부부들의 이야기</h2>
-          </Reveal>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px,1fr))", gap: 22 }}>
-            {REVIEWS.map((r, i) => (
-              <Reveal key={r.who} delay={50 + i * 100}>
-                <div style={{ background: "#FFFFFF", border: "1px solid #E7D5DA", borderRadius: 4, padding: "38px 32px" }}>
-                  <div style={{ fontFamily: fontDisplay, fontSize: 44, color: "#E9CAD1", lineHeight: 0.6, marginBottom: 22 }}>&ldquo;</div>
-                  <p style={{ fontSize: 15, lineHeight: 2, color: "#473A3F", margin: "0 0 26px" }}>{r.quote}</p>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: 20, borderTop: "1px solid #E7D5DA" }}>
-                    <span style={{ fontSize: 14, color: "#33232A" }}>{r.who}</span>
-                    <span style={{ fontSize: 13, color: "#9A8189" }}>{r.tag}</span>
-                  </div>
-                </div>
-              </Reveal>
+      <section id="ceo" style={{ padding: "clamp(56px,9vw,90px) clamp(18px,5vw,24px) 0" }}>
+        <Reveal style={{ maxWidth: 760, margin: "0 auto", textAlign: "center" }}>
+          <p style={{ fontFamily: fontDisplay, fontSize: 14, letterSpacing: "0.4em", color: "#A9647E", margin: "0 0 16px" }}>REPRESENTATIVE BUTLER</p>
+          <h2 style={{ fontFamily: fontSerif, fontSize: "clamp(22px,4.6vw,30px)", fontWeight: 400, margin: "0 0 22px", letterSpacing: "-0.025em", lineHeight: 1.5 }}>약속을 가장 먼저 지키는<br />두 대표 버틀러가 직접 운영합니다</h2>
+          <div style={{ display: "flex", justifyContent: "center", gap: 16, margin: "0 0 20px" }}>
+            {[["/img/ceo.jpg", "대표 버틀러 이O"], ["/img/ceo2.jpg", "대표 버틀러 최O연"]].map(([src, alt]) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={src} src={src} alt={alt} width={92} height={92} loading="lazy" style={{ width: 92, height: 92, borderRadius: "50%", objectFit: "cover", objectPosition: "50% 22%", border: "2px solid #FFFFFF" }} />
             ))}
           </div>
+          <Link href="/ceo" style={{ color: "#8E4E68", textDecoration: "underline", fontSize: 14.5 }}>대표 버틀러 소개 보기 <span aria-hidden="true">→</span></Link>
+        </Reveal>
+      </section>
+
+      <section id="review" style={{ padding: "clamp(64px,11vw,120px) 0" }}>
+        <div style={{ maxWidth: 1180, margin: "0 auto", padding: "0 clamp(18px,5vw,24px)" }}>
+          <Reveal style={{ textAlign: "center", marginBottom: 56 }}>
+            <p style={{ fontFamily: fontDisplay, fontSize: 14, letterSpacing: "0.4em", color: "#A9647E", margin: "0 0 16px" }}>REAL REVIEWS</p>
+            <h2 style={{ fontFamily: fontSerif, fontSize: "clamp(26px,5vw,38px)", fontWeight: 400, margin: 0, letterSpacing: "-0.025em" }}>예식을 마친 부부들의 이야기</h2>
+          </Reveal>
+        </div>
+        <ReviewMarquee reviews={REVIEWS} />
+      </section>
+
+      <section id="guide" style={{ padding: "clamp(60px,9vw,100px) clamp(18px,5vw,24px)" }}>
+        <div style={{ maxWidth: 1000, margin: "0 auto" }}>
+          <Reveal style={{ textAlign: "center", marginBottom: 36 }}>
+            <p style={{ fontFamily: fontDisplay, fontSize: 14, letterSpacing: "0.4em", color: "#A9647E", margin: "0 0 16px" }}>GUIDE</p>
+            <h2 style={{ fontFamily: fontSerif, fontSize: "clamp(24px,5vw,34px)", fontWeight: 400, margin: "0 0 14px", letterSpacing: "-0.025em", lineHeight: 1.45 }}>축의대대행 · 축의대행,<br />무료 모바일청첩장까지 안내해 드려요</h2>
+            <p style={{ margin: 0, fontSize: 15.5, lineHeight: 1.9, color: "#5E4D53", fontWeight: 300 }}>축의대행이 무엇인지, 비용과 인원은 어떻게 정해지는지, 무료 모바일청첩장은 어떻게 만드는지 모았습니다.</p>
+          </Reveal>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%,270px),1fr))", gap: 12 }}>
+            {[
+              ["/guide/what-is-chuiuldaehaeng", "축의대행이란? 축의대대행이 하는 일"],
+              ["/guide/cost", "축의대행 가격 비교와 비용 계산"],
+              ["/guide/how-many-staff", "하객 수별 축의대 인원"],
+              ["/guide/vs-friend", "축의대행 vs 지인에게 부탁"],
+              ["/guide/free-mobile-invitation", "무료 모바일청첩장 만들기"],
+              ["/guide/invitation-greeting-examples", "모바일 청첩장 문구 예시"],
+              ["/guide/chuiuldaedaehaeng", "축의대 업체 고르는 법"],
+              ["/guide/settlement", "축의금 정산 방법: 접수부터 인계까지"],
+              ["/guide/checklist", "결혼식 당일 축의대 준비 체크리스트"],
+              ["/guide/seoul-gyeonggi", "서울·경기 축의대행 이용 안내"],
+              ["/guide/chuiuldaehaeng-excel", "축의금 장부 엑셀 양식 무료 다운로드"],
+            ].map(([href, label]) => (
+              <Link key={href} href={href} style={{ display: "block", background: "#FFFFFF", border: "1px solid #EFE0E4", borderRadius: 4, padding: "18px 20px", fontSize: 15.5, color: "#33232A", fontWeight: 500 }}>{label} <span aria-hidden="true" style={{ color: "#A9647E" }}>→</span></Link>
+            ))}
+          </div>
+          <p style={{ textAlign: "center", margin: "22px 0 0", fontSize: 14 }}><Link href="/guide" style={{ color: "#8E4E68", textDecoration: "underline" }}>가이드 전체 보기</Link></p>
         </div>
       </section>
 
@@ -299,7 +360,7 @@ export default function HomePage() {
         <div style={{ maxWidth: 820, margin: "0 auto" }}>
           <Reveal style={{ textAlign: "center", marginBottom: 44 }}>
             <p style={{ fontFamily: fontDisplay, fontSize: 14, letterSpacing: "0.4em", color: "#A9647E", margin: "0 0 16px" }}>FAQ</p>
-            <h2 style={{ fontFamily: fontSerif, fontSize: "clamp(24px,5vw,34px)", fontWeight: 600, margin: 0, letterSpacing: "-0.02em" }}>자주 묻는 질문</h2>
+            <h2 style={{ fontFamily: fontSerif, fontSize: "clamp(24px,5vw,34px)", fontWeight: 400, margin: 0, letterSpacing: "-0.025em" }}>자주 묻는 질문</h2>
           </Reveal>
           <FaqAccordion />
         </div>
@@ -315,7 +376,7 @@ export default function HomePage() {
         }}
       >
         <div style={{ maxWidth: 760, margin: "0 auto", textAlign: "center" }}>
-          <h2 style={{ fontFamily: fontSerif, fontSize: "clamp(26px,5.4vw,38px)", fontWeight: 600, color: "#FFFFFF", margin: "0 0 20px", lineHeight: 1.5, letterSpacing: "-0.02em" }}>
+          <h2 style={{ fontFamily: fontSerif, fontSize: "clamp(26px,5.4vw,38px)", fontWeight: 400, color: "#FFFFFF", margin: "0 0 20px", lineHeight: 1.5, letterSpacing: "-0.025em" }}>
             가장 행복한 날의 걱정 하나,
             <br />저희가 덜어드릴게요
           </h2>
@@ -338,7 +399,7 @@ function AreaCard({ title, tag, body, tags }: { title: string; tag: string; body
   return (
     <div style={{ background: "#FFFFFF", border: "1px solid #E7D5DA", borderRadius: 4, padding: "40px 34px" }}>
       <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: 8 }}>
-        <h3 style={{ fontFamily: fontSerif, fontSize: 24, fontWeight: 600, margin: 0 }}>{title}</h3>
+        <h3 style={{ fontFamily: fontSerif, fontSize: 24, fontWeight: 500, margin: 0 }}>{title}</h3>
         <span style={{ fontSize: 13, color: "#A9647E" }}>{tag}</span>
       </div>
       <p style={{ fontSize: 14, lineHeight: 1.8, color: "#6B5A60", margin: "0 0 24px" }}>{body}</p>

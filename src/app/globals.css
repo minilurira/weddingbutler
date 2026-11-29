@@ -27,6 +27,9 @@ body {
   background: var(--bg);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
+  /* 한국어 단어가 중간에서 끊기지 않게 단어 단위 줄바꿈 */
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 * {
@@ -104,6 +107,14 @@ button {
   color: #33232a !important;
 }
 
+.btn-line-hover {
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.btn-line-hover:hover {
+  background: #33232a;
+  color: #f3e9eb !important;
+}
+
 .btn-outline-hover {
   transition: background 0.2s ease;
 }
@@ -124,6 +135,18 @@ button {
 }
 .card-hover-border:hover {
   border-color: #e9cad1 !important;
+}
+
+/* WHY WEDDING BUTLER 소개 카드: 테두리가 분홍색으로 숨 쉬듯 반짝인다. 크기·여백·배치는 건드리지 않고 테두리 색과 바깥 그림자만 바꾼다. */
+.card-glow {
+  animation: card-glow 3.4s ease-in-out infinite;
+}
+@keyframes card-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(169, 100, 126, 0), 0 2px 10px rgba(169, 100, 126, 0.08); border-color: #d7a9bb; }
+  50% { box-shadow: 0 0 0 3px rgba(169, 100, 126, 0.14), 0 8px 26px rgba(169, 100, 126, 0.26); border-color: #a9647e; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-glow { animation: none; border-color: #d7a9bb !important; }
 }
 
 .modal-close-hover:hover {
@@ -158,6 +181,76 @@ button {
   border-color: #a9647e;
 }
 
+/* Home hero (main visual) */
+.hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: min(86vh, 760px);
+}
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: url("/img/hero-main.webp") 100% 50% / cover no-repeat;
+  animation: hero-zoom 18s ease-out both;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgba(38, 22, 29, 0.88) 0%, rgba(38, 22, 29, 0.62) 38%, rgba(38, 22, 29, 0.12) 70%, rgba(38, 22, 29, 0) 100%),
+    linear-gradient(0deg, rgba(38, 22, 29, 0.45), rgba(38, 22, 29, 0) 30%);
+}
+@keyframes hero-zoom {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-bg { animation: none; }
+}
+.hero-inner { padding: 96px 24px 104px; }
+.hero-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  letter-spacing: 0.42em;
+  margin-bottom: 26px !important;
+}
+.hero-eyebrow::before {
+  content: "";
+  width: 40px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.7;
+  flex: none;
+}
+.hero-title { font-size: clamp(32px, 4.4vw, 52px); line-height: 1.34; margin-bottom: 24px !important; }
+.hero-kicker { font-size: clamp(15px, 2.2vw, 17px); margin-bottom: 16px; }
+.hero-desc { font-size: 16px; line-height: 1.9; font-weight: 300; margin-bottom: 40px !important; }
+.hero-cta { display: flex; gap: 12px; flex-wrap: wrap; }
+
+@media (max-width: 860px) {
+  .hero { min-height: calc(100svh - 64px); align-items: flex-end; }
+  .hero-bg { background-image: url("/img/hero-main-mobile.webp"); background-position: 52% 100%; }
+  .hero::before {
+    background: linear-gradient(180deg, rgba(38, 22, 29, 0.05) 0%, rgba(38, 22, 29, 0) 38%, rgba(38, 22, 29, 0.62) 58%, rgba(38, 22, 29, 0.92) 78%, rgba(38, 22, 29, 0.96) 100%);
+  }
+  .hero-inner { padding: 0 20px 44px; }
+  .hero-eyebrow { font-size: 10.5px; letter-spacing: 0.32em; gap: 10px; margin-bottom: 12px !important; }
+  .hero-eyebrow::before { width: 24px; }
+  .hero-kicker { font-size: 13.5px; margin-bottom: 8px; }
+  .hero-title { font-size: 28px; line-height: 1.36; margin-bottom: 12px !important; }
+  .hero-desc { font-size: 14px; line-height: 1.75; margin-bottom: 22px !important; }
+  .hero-cta { gap: 8px; }
+  .hero-cta > * { padding: 12px 18px !important; font-size: 14px !important; }
+}
+
 /* Responsive: mobile nav burger/drawer + layout collapses below 860px */
 @media (max-width: 860px) {
   [data-mq="nav-menu"] {
@@ -182,9 +275,6 @@ button {
   }
   [data-mq="parallax"] {
     background-attachment: scroll !important;
-  }
-  [data-mq="hero"] {
-    min-height: auto !important;
   }
   [data-mq="strip"] {
     padding-left: 0 !important;
@@ -247,5 +337,165 @@ button {
   }
   [data-mq="span2"] {
     grid-column: 1 / -1 !important;
+  }
+}
+
+/* 홈 후기: 오른쪽 → 왼쪽으로 흐르는 카드 (ReviewMarquee). 한 묶음 너비만큼 이동하면 처음과 같아 끊김이 없다. */
+.review-marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+}
+.review-track {
+  display: flex;
+  width: max-content;
+  animation: review-marquee var(--review-dur, 60s) linear infinite;
+}
+.review-half {
+  display: flex;
+  gap: var(--review-gap, 22px);
+  padding-right: var(--review-gap, 22px);
+}
+.review-marquee:hover .review-track,
+.review-marquee:focus-within .review-track {
+  animation-play-state: paused;
+}
+@keyframes review-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .review-marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+  .review-track { animation: none; }
+}
+
+/* 무료 청첩장 소개: 좁은 화면에서는 히어로의 양옆 휴대폰을 숨긴다 */
+@media (max-width: 560px) {
+  [data-mq="inv-side"] {
+    display: none !important;
+  }
+}
+
+/* 청첩장 에디터: 넓은 화면에서는 오른쪽에 실시간 미리보기, 좁은 화면에서는 "미리보기" 버튼으로 전체 화면 */
+.inv-only-narrow { display: none !important; }
+.inv-hide-narrow { display: inline-flex; align-items: center; }
+@media (max-width: 980px) {
+  .inv-preview-wide { display: none !important; }
+  .inv-only-narrow { display: inline-flex !important; align-items: center; }
+  .inv-hide-narrow { display: none !important; }
+}
+
+/* 모바일 청첩장 하객 화면: 섹션 제목 장식선, 표지 등장, 스크롤 등장 */
+.inv-title::after { content: ""; display: block; width: 26px; height: 1px; margin: 14px auto 0; background: currentColor; opacity: 0.35; }
+.inv-title-l::after { margin-left: 0; }
+@keyframes invRise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.inv-cover > *:not([style*="absolute"]) { animation: invRise 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.inv-cover > *:nth-child(3) { animation-delay: 0.12s; }
+.inv-cover > *:nth-child(4) { animation-delay: 0.24s; }
+.inv-cover > *:nth-child(5) { animation-delay: 0.36s; }
+.inv-cover > *:nth-child(6) { animation-delay: 0.48s; }
+.inv-js .inv-reveal { opacity: 0; transform: translateY(26px); transition: opacity 1s ease, transform 1s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.inv-js .inv-reveal.inv-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .inv-cover > * { animation: none !important; }
+  .inv-js .inv-reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* 안내 글(가이드)의 표: 좁은 화면에서는 가로로 밀지 않고 한 행씩 카드처럼 위아래로 보여 준다 */
+@media (max-width: 640px) {
+  .g-table { min-width: 0 !important; }
+  .g-table thead { display: none; }
+  .g-table tr { display: block; padding: 12px 0; border-bottom: 1px solid #F0E3E6; }
+  .g-table td { display: block; border: 0 !important; padding: 3px 2px !important; white-space: normal !important; min-width: 0 !important; }
+  .g-table td:first-child { font-size: 16px; padding-bottom: 6px !important; }
+  .g-table td:not(:first-child)::before { content: attr(data-label) "  "; color: #A9647E; font-size: 12.5px; font-weight: 600; }
+}
+
+/* 상단 메뉴의 하위 메뉴(무료 청첩장 > 내 청첩장): 마우스를 올리거나 키보드로 들어가면 열린다 */
+.nav-dd { position: relative; }
+.nav-dd-menu { display: none; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); padding-top: 14px; min-width: 150px; }
+.nav-dd:hover .nav-dd-menu, .nav-dd:focus-within .nav-dd-menu { display: block; }
+.nav-dd-box { display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E7D5DA; border-radius: 12px; padding: 8px; box-shadow: 0 10px 28px rgba(51, 35, 42, 0.12); }
+.nav-dd-box a { padding: 10px 14px; border-radius: 8px; white-space: nowrap; font-size: 14px; }
+.nav-dd-box a:hover { background: #F9EFF2; }
+
+/* 청첩장 배경음악 버튼의 재생 중 막대 */
+@keyframes invEq { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+.inv-eq { transform-origin: bottom; animation: invEq 0.9s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .inv-eq { animation: none; } }
+
+
+/* 플로팅 예약문의·예약하기 버튼 (메인 팝업 150, 예약 모달 200보다 아래) */
+.floating-cta {
+  position: fixed;
+  right: 28px;
+  bottom: calc(28px + env(safe-area-inset-bottom));
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(12px);
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s;
+}
+.floating-cta.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s;
+}
+.floating-cta-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 22px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.floating-cta-btn:hover {
+  transform: translateY(-2px);
+}
+.floating-cta-kakao {
+  background: #fee500;
+  color: #191919;
+  border: 1px solid #fee500;
+  box-shadow: 0 10px 28px rgba(51, 35, 42, 0.22);
+}
+.floating-cta-book {
+  background: #33232a;
+  color: #f3e9eb;
+  border: 1px solid rgba(243, 233, 235, 0.35);
+  box-shadow: 0 10px 28px rgba(51, 35, 42, 0.28);
+}
+@media (max-width: 860px) {
+  .floating-cta {
+    right: 14px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+  .floating-cta-btn {
+    gap: 6px;
+    padding: 9px 15px;
+    font-size: 13px;
+    box-shadow: 0 6px 18px rgba(51, 35, 42, 0.22);
+  }
+  .floating-cta-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+@media print {
+  .floating-cta {
+    display: none;
   }
 }

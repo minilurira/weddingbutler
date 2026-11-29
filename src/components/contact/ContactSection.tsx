@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import type { ContactInput } from "@/lib/reservation-types";
+import { trackContact, trackContactPageView } from "@/lib/analytics";
 
 declare global {
   interface Window {
@@ -45,7 +47,7 @@ function KakaoChannelButton() {
   return (
     <div
       id="kakao-talk-channel-chat-button"
-      data-channel-public-id="_AlhxnX"
+      data-channel-public-id="_AIhxnX"
       data-title="consult"
       data-size="small"
       data-color="yellow"
@@ -92,6 +94,10 @@ export function ContactSection() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    trackContactPageView();
+  }, []);
+
   const ready = form.name.trim() && form.phone.trim() && form.msg.trim() && form.agree;
 
   async function send() {
@@ -117,18 +123,13 @@ export function ContactSection() {
       if (!res.ok || !data.ok) {
         throw new Error(data.message || "문의를 접수하지 못했습니다.");
       }
+      trackContact(form.topic);
       setSent(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "알 수 없는 오류가 발생했습니다.");
     } finally {
       setSubmitting(false);
     }
-  }
-
-  function reset() {
-    setForm(initial);
-    setSent(false);
-    setError(null);
   }
 
   return (
@@ -232,9 +233,9 @@ export function ContactSection() {
               </div>
               <h2 style={{ fontFamily: "var(--font-serif), serif", fontSize: 24, fontWeight: 600, margin: "0 0 12px" }}>문의가 접수되었습니다</h2>
               <p style={{ fontSize: 15, lineHeight: 1.9, color: "#6B5A60", margin: "0 0 28px" }}>영업일 기준 24시간 내에 남겨주신 연락처로 답변드리겠습니다.</p>
-              <button onClick={reset} className="round-nav-hover" style={{ border: "1px solid #E2CDD4", background: "transparent", color: "#6B5A60", padding: "13px 28px", borderRadius: 999, fontSize: 14, cursor: "pointer" }}>
-                새 문의 작성
-              </button>
+              <Link href="/" className="round-nav-hover" style={{ display: "inline-block", border: "1px solid #E2CDD4", background: "transparent", color: "#6B5A60", padding: "13px 28px", borderRadius: 999, fontSize: 14, cursor: "pointer", textDecoration: "none" }}>
+                확인
+              </Link>
             </div>
           )}
         </div>
@@ -245,8 +246,8 @@ export function ContactSection() {
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%,220px),1fr))", gap: "20px 32px", fontSize: 14, color: "#F3E9EB", lineHeight: 1.7 }}>
               <div>
                 <div style={{ fontSize: 12, color: "#B79AA3", marginBottom: 4 }}>전화</div>
-                <a href="tel:01059189203" style={{ color: "#F3E9EB" }}>
-                  010-5918-9203
+                <a href="tel:01044181003" style={{ color: "#F3E9EB" }}>
+                  010-4418-1003
                 </a>
               </div>
               <div>
