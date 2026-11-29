@@ -31,3 +31,4 @@ export const INVITATION_DESCRIPTION =
 export const OG_IMAGE = "/img/og-image.jpg";
 export const GTM_ID = "GTM-N2JR9QSW";
 export const GA_ID = "G-LE8C3DPYHR";
+export const GOOGLE_ADS_ID = "AW-18602117120";

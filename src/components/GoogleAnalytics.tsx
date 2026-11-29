@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { isReportHost } from "@/lib/record-host";
-import { GA_ID } from "@/lib/seo";
+import { GA_ID, GOOGLE_ADS_ID } from "@/lib/seo";
 import { flushQueuedEvents } from "@/lib/analytics";
 
 // 고객 축의 기록(report 도메인, /r/<토큰>)은 주소에 접근 토큰이 들어 있어 태그를 싣지 않는다.
@@ -22,6 +22,7 @@ export function GoogleAnalytics() {
     }
     w.gtag("js", new Date());
     w.gtag("config", GA_ID);
+    w.gtag("config", GOOGLE_ADS_ID); // Google Ads 태그 (같은 gtag.js를 함께 쓴다)
     flushQueuedEvents();
     const s = document.createElement("script");
     s.async = true;
