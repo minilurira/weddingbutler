@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: INVITATION_DESCRIPTION,
   keywords: SITE_KEYWORDS,
   alternates: { canonical: "/invitation" },
-  openGraph: { type: "website", locale: "ko_KR", url: `${SITE_URL}/invitation`, siteName: SITE_NAME, title: INVITATION_TITLE, description: INVITATION_DESCRIPTION, images: [{ url: OG_IMAGE, width: 1376, height: 768, alt: SITE_NAME }] },
+  openGraph: { type: "website", locale: "ko_KR", url: `${SITE_URL}/invitation`, siteName: SITE_NAME, title: INVITATION_TITLE, description: INVITATION_DESCRIPTION, images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: SITE_NAME }] },
 };
 
 // 검색 결과에 서비스 설명과 자주 묻는 질문이 잘 보이도록 구조화 데이터(JSON-LD)를 넣는다

@@ -6,7 +6,7 @@ import { Footer } from "@/components/Footer";
 import { OpenModalButton } from "@/components/OpenModalButton";
 import { GUIDES, GUIDE_UPDATED, getGuide } from "@/lib/guide";
 import { fontDisplay, fontSerif } from "@/lib/style";
-import { SITE_NAME, SITE_URL } from "@/lib/seo";
+import { OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 export function generateStaticParams() {
   return GUIDES.map((g) => ({ slug: g.slug }));
@@ -20,7 +20,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
     title: g.title,
     description: g.description,
     alternates: { canonical: `/guide/${g.slug}` },
-    openGraph: { type: "article", locale: "ko_KR", url, siteName: SITE_NAME, title: g.title, description: g.description, images: [{ url: "/img/og-image.jpg", width: 1376, height: 768, alt: SITE_NAME }] },
+    openGraph: { type: "article", locale: "ko_KR", url, siteName: SITE_NAME, title: g.title, description: g.description, images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: SITE_NAME }] },
   };
 }
 
