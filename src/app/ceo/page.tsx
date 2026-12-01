@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   openGraph: { type: "profile", locale: "ko_KR", url: `${SITE_URL}/ceo`, siteName: SITE_NAME, title: TITLE, description: DESC, images: [{ url: "/img/ceo.jpg", width: 777, height: 1000, alt: "웨딩버틀러 대표 버틀러 이O" }] },
 };
 
-// hidden: true면 화면·검색 정보에서 숨긴다(지우지 않고 남겨 둠). 다시 보이려면 hidden을 빼면 된다.
+// hidden: true면 화면·검색 정보에서 숨긴다. 최O연 대표는 사진 파일을 삭제했으므로 다시 보이려면 사진을 올리고 photo를 채운 뒤 hidden을 뺀다.
 interface Person { name: string; role: string; photo: string; greeting: string; motto: string; facts: string[]; hidden?: boolean }
 
 // 회사명과 상세 경력은 싣지 않는다. 재직 중이라는 사실과 축의대행 경력 햇수만 밝힌다. 현직 사명은 쓰지 않는다.
@@ -24,7 +24,7 @@ const COMMON = ["예식 1시간 전 도착", "2인 1조 교차 검수", "접수�
 
 const ALL_PEOPLE: Person[] = [
   { name: "이O", role: "대표 버틀러", photo: "/img/ceo.jpg", motto: "약속은 지킬 수 있을 때만 하고, 한 번 하면 반드시 지킵니다.", greeting: "결제기업에 다니며 축의대행을 3년째 해 왔습니다. 한 번 한 약속은 시간까지 지킵니다.", facts: ["결제기업 재직 중", "축의대행 3년", "예약과 정산 시스템 직접 운영", ...COMMON] },
-  { name: "최O연", role: "대표 버틀러", photo: "/img/ceo2.jpg", motto: "늦지 않는 것이 고객께 드리는 가장 기본적인 예의입니다.", greeting: "대기업에 다니며 축의대행을 4년째 해 왔습니다. 예식 날에는 약속한 시간보다 먼저 와 있습니다.", facts: ["대기업 재직 중", "축의대행 4년", ...COMMON], hidden: true },
+  { name: "최O연", role: "대표 버틀러", photo: "", motto: "늦지 않는 것이 고객께 드리는 가장 기본적인 예의입니다.", greeting: "대기업에 다니며 축의대행을 4년째 해 왔습니다. 예식 날에는 약속한 시간보다 먼저 와 있습니다.", facts: ["대기업 재직 중", "축의대행 4년", ...COMMON], hidden: true },
 ];
 const PEOPLE = ALL_PEOPLE.filter((x) => !x.hidden);
 
