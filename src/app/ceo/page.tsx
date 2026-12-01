@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { OpenModalButton } from "@/components/OpenModalButton";
 import { fontDisplay, fontSerif } from "@/lib/style";
-import { SITE_NAME, SITE_URL } from "@/lib/seo";
+import { SHOW_CEO, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 const TITLE = "대표 버틀러 이O 소개";
 const DESC = "웨딩버틀러를 운영하는 대표 버틀러 이O를 소개합니다. 약속을 먼저 지키고 예식 1시간 전에 도착합니다.";
@@ -29,6 +30,7 @@ const ALL_PEOPLE: Person[] = [
 const PEOPLE = ALL_PEOPLE.filter((x) => !x.hidden);
 
 export default function CeoPage() {
+  if (!SHOW_CEO) notFound();
   const ld = PEOPLE.map((x) => ({
     "@context": "https://schema.org",
     "@type": "Person",

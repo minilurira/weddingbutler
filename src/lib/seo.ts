@@ -28,6 +28,8 @@ export const SITE_SAME_AS: string[] = [INSTAGRAM_URL, NAVER_BLOG_URL, NAVER_PLAC
 export const INVITATION_TITLE = "무료 모바일청첩장 만들기 · 모바일 무료청첩장 제작";
 export const INVITATION_DESCRIPTION =
   "무료청첩장·무료 모바일 청첩장 만들기. 사진·지도·방명록·계좌 복사까지 링크 하나로, 웨딩버틀러에서.";
+// 대표버틀러 소개(/ceo, 메뉴·푸터·홈 섹션·사이트맵). 다시 보이려면 true.
+export const SHOW_CEO: boolean = false;
 export const OG_IMAGE = "/img/og-image-main.jpg";
 export const GTM_ID = "GTM-N2JR9QSW";
 export const GA_ID = "G-LE8C3DPYHR";

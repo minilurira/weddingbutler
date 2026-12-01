@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/seo";
+import { SHOW_CEO, SITE_URL } from "@/lib/seo";
 import { GUIDES, GUIDE_UPDATED } from "@/lib/guide";
 
 // 페이지 내용을 실제로 고친 날. 매번 오늘 날짜로 내보내면 검색엔진이 수정일을 믿지 않으므로, 내용을 바꿀 때 함께 고친다.
@@ -16,7 +16,7 @@ const PAGES: { route: string; updated: string }[] = [
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages: MetadataRoute.Sitemap = PAGES.map(({ route, updated }) => ({
+  const pages: MetadataRoute.Sitemap = PAGES.filter((p) => SHOW_CEO || p.route !== "/ceo").map(({ route, updated }) => ({
     url: `${SITE_URL}${route}`,
     lastModified: new Date(updated),
     changeFrequency: "monthly",

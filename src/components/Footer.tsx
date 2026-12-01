@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { fontDisplay } from "@/lib/style";
 import { useReservation } from "@/components/ReservationProvider";
-import { INSTAGRAM_URL, NAVER_BLOG_URL, NAVER_PLACE_URL } from "@/lib/seo";
+import { INSTAGRAM_URL, NAVER_BLOG_URL, NAVER_PLACE_URL, SHOW_CEO } from "@/lib/seo";
 
 function openBizInfo() {
   window.open("https://www.ftc.go.kr/bizCommPop.do?wrkr_no=6770803502", "bizCommPop", "width=750,height=700");
@@ -137,9 +137,11 @@ const legalLinkStyle = { color: "#9A8189" } as const;
 function LegalLinks() {
   return (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 20, marginTop: 18, fontSize: 12.5 }}>
-      <Link href="/ceo" style={legalLinkStyle} className="footer-legal-hover">
-        대표버틀러 소개
-      </Link>
+      {SHOW_CEO && (
+        <Link href="/ceo" style={legalLinkStyle} className="footer-legal-hover">
+          대표버틀러 소개
+        </Link>
+      )}
       <Link href="/guide" style={legalLinkStyle} className="footer-legal-hover">
         축의대행 가이드
       </Link>
@@ -207,9 +209,11 @@ export function Footer({ full = false }: { full?: boolean }) {
               <Link href="/pricing" style={{ color: "#9A8189" }}>
                 가격안내
               </Link>
-              <Link href="/ceo" style={{ color: "#9A8189" }}>
-                대표버틀러 소개
-              </Link>
+              {SHOW_CEO && (
+                <Link href="/ceo" style={{ color: "#9A8189" }}>
+                  대표버틀러 소개
+                </Link>
+              )}
               <Link href="/guide" style={{ color: "#9A8189" }}>
                 축의대행 가이드
               </Link>

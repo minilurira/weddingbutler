@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { fontDisplay, fontSerif } from "@/lib/style";
+import { SHOW_CEO } from "@/lib/seo";
 import { useReservation } from "@/components/ReservationProvider";
 import { trackKakaoChatClick } from "@/lib/analytics";
 import { FloatingCta, KakaoIcon, KAKAO_CHAT_URL } from "@/components/FloatingCta";
@@ -14,7 +15,7 @@ interface NavItem { href: string; label: string; key: NavKey; children?: { href:
 const NAV: NavItem[] = [
   { href: "/service", label: "서비스", key: "service" },
   { href: "/pricing", label: "가격안내", key: "pricing" },
-  { href: "/ceo", label: "대표버틀러 소개", key: "ceo" },
+  ...(SHOW_CEO ? [{ href: "/ceo", label: "대표버틀러 소개", key: "ceo" } as const] : []),
   {
     href: "/invitation",
     label: "무료 청첩장",
