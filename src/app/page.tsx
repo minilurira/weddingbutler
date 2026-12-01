@@ -307,9 +307,10 @@ export default function HomePage() {
       <section id="ceo" style={{ padding: "clamp(56px,9vw,90px) clamp(18px,5vw,24px) 0" }}>
         <Reveal style={{ maxWidth: 760, margin: "0 auto", textAlign: "center" }}>
           <p style={{ fontFamily: fontDisplay, fontSize: 14, letterSpacing: "0.4em", color: "#A9647E", margin: "0 0 16px" }}>REPRESENTATIVE BUTLER</p>
-          <h2 style={{ fontFamily: fontSerif, fontSize: "clamp(22px,4.6vw,30px)", fontWeight: 400, margin: "0 0 22px", letterSpacing: "-0.025em", lineHeight: 1.5 }}>약속을 가장 먼저 지키는<br />두 대표 버틀러가 직접 운영합니다</h2>
+          <h2 style={{ fontFamily: fontSerif, fontSize: "clamp(22px,4.6vw,30px)", fontWeight: 400, margin: "0 0 22px", letterSpacing: "-0.025em", lineHeight: 1.5 }}>약속을 가장 먼저 지키는<br />대표 버틀러가 직접 운영합니다</h2>
           <div style={{ display: "flex", justifyContent: "center", gap: 16, margin: "0 0 20px" }}>
-            {[["/img/ceo.jpg", "대표 버틀러 이O"], ["/img/ceo2.jpg", "대표 버틀러 최O연"]].map(([src, alt]) => (
+            {/* 최O연 대표 사진은 숨김. 다시 보이려면 아래 목록에 ["/img/ceo2.jpg", "대표 버틀러 최O연"]을 추가 */}
+            {[["/img/ceo.jpg", "대표 버틀러 이O"]].map(([src, alt]) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img key={src} src={src} alt={alt} width={92} height={92} loading="lazy" style={{ width: 92, height: 92, borderRadius: "50%", objectFit: "cover", objectPosition: "50% 22%", border: "2px solid #FFFFFF" }} />
             ))}

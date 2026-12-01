@@ -5,8 +5,8 @@ import { OpenModalButton } from "@/components/OpenModalButton";
 import { fontDisplay, fontSerif } from "@/lib/style";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
 
-const TITLE = "대표 버틀러 이O, 최O연 소개";
-const DESC = "웨딩버틀러를 함께 운영하는 대표 버틀러 이O와 최O연을 소개합니다. 약속을 먼저 지키고 예식 1시간 전에 도착합니다.";
+const TITLE = "대표 버틀러 이O 소개";
+const DESC = "웨딩버틀러를 운영하는 대표 버틀러 이O를 소개합니다. 약속을 먼저 지키고 예식 1시간 전에 도착합니다.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -15,16 +15,18 @@ export const metadata: Metadata = {
   openGraph: { type: "profile", locale: "ko_KR", url: `${SITE_URL}/ceo`, siteName: SITE_NAME, title: TITLE, description: DESC, images: [{ url: "/img/ceo.jpg", width: 777, height: 1000, alt: "웨딩버틀러 대표 버틀러 이O" }] },
 };
 
-interface Person { name: string; role: string; photo: string; greeting: string; motto: string; facts: string[] }
+// hidden: true면 화면·검색 정보에서 숨긴다(지우지 않고 남겨 둠). 다시 보이려면 hidden을 빼면 된다.
+interface Person { name: string; role: string; photo: string; greeting: string; motto: string; facts: string[]; hidden?: boolean }
 
 // 회사명과 상세 경력은 싣지 않는다. 재직 중이라는 사실과 축의대행 경력 햇수만 밝힌다. 현직 사명은 쓰지 않는다.
-// 두 대표가 함께 지키는 현장 원칙. 사이트의 서비스 안내와 같은 내용만 쓴다.
+// 대표가 지키는 현장 원칙. 사이트의 서비스 안내와 같은 내용만 쓴다.
 const COMMON = ["예식 1시간 전 도착", "2인 1조 교차 검수", "접수부터 전달까지 카메라 기록", "인계확인서 서명"];
 
-const PEOPLE: Person[] = [
+const ALL_PEOPLE: Person[] = [
   { name: "이O", role: "대표 버틀러", photo: "/img/ceo.jpg", motto: "약속은 지킬 수 있을 때만 하고, 한 번 하면 반드시 지킵니다.", greeting: "결제기업에 다니며 축의대행을 3년째 해 왔습니다. 한 번 한 약속은 시간까지 지킵니다.", facts: ["결제기업 재직 중", "축의대행 3년", "예약과 정산 시스템 직접 운영", ...COMMON] },
-  { name: "최O연", role: "대표 버틀러", photo: "/img/ceo2.jpg", motto: "늦지 않는 것이 고객께 드리는 가장 기본적인 예의입니다.", greeting: "대기업에 다니며 축의대행을 4년째 해 왔습니다. 예식 날에는 약속한 시간보다 먼저 와 있습니다.", facts: ["대기업 재직 중", "축의대행 4년", ...COMMON] },
+  { name: "최O연", role: "대표 버틀러", photo: "/img/ceo2.jpg", motto: "늦지 않는 것이 고객께 드리는 가장 기본적인 예의입니다.", greeting: "대기업에 다니며 축의대행을 4년째 해 왔습니다. 예식 날에는 약속한 시간보다 먼저 와 있습니다.", facts: ["대기업 재직 중", "축의대행 4년", ...COMMON], hidden: true },
 ];
+const PEOPLE = ALL_PEOPLE.filter((x) => !x.hidden);
 
 export default function CeoPage() {
   const ld = PEOPLE.map((x) => ({
@@ -44,7 +46,7 @@ export default function CeoPage() {
         <div style={{ maxWidth: 980, margin: "0 auto" }}>
           <p style={{ fontFamily: fontDisplay, fontSize: 13, letterSpacing: "0.34em", color: "#A9647E", margin: "0 0 14px" }}>REPRESENTATIVE BUTLER</p>
           <h1 style={{ fontFamily: fontSerif, fontSize: "clamp(26px,5.6vw,38px)", fontWeight: 400, margin: "0 0 clamp(26px,5vw,44px)", lineHeight: 1.4, letterSpacing: "-0.025em", color: "#33232A" }}>
-            축의금은 돈이 오가는 일,<br />그래서 두 대표가 직접 기준을 만들었습니다
+            축의금은 돈이 오가는 일,<br />그래서 대표가 직접 기준을 만들었습니다
           </h1>
           <div style={{ display: "flex", flexDirection: "column", gap: "clamp(44px,8vw,80px)" }}>
             {PEOPLE.map((x) => (
