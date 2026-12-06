@@ -9,7 +9,7 @@ import { trackKakaoChatClick } from "@/lib/analytics";
 import { FloatingCta, KakaoIcon, KAKAO_CHAT_URL } from "@/components/FloatingCta";
 
 type NavKey = "service" | "pricing" | "ceo" | "invitation" | "myinvitation" | "contact" | "lookup";
-interface NavItem { href: string; label: string; key: NavKey; children?: { href: string; label: string; key: NavKey }[] }
+interface NavItem { href: string; label: string; key: NavKey; external?: boolean; children?: { href: string; label: string; key: NavKey }[] }
 
 // "무료 청첩장" 아래에 "내 청첩장"(만든 청첩장 관리·대시보드)을 하위 메뉴로 둔다
 const NAV: NavItem[] = [
@@ -25,7 +25,8 @@ const NAV: NavItem[] = [
       { href: "/invitation/new", label: "내 청첩장", key: "myinvitation" },
     ],
   },
-  { href: "/contact", label: "문의하기", key: "contact" },
+  // 문의는 카카오톡 채널로만 받는다 → 메뉴에서 바로 채널 채팅을 연다
+  { href: KAKAO_CHAT_URL, label: "문의하기", key: "contact", external: true },
   { href: "/reservation/lookup", label: "예약조회", key: "lookup" },
 ];
 
@@ -117,6 +118,17 @@ export function Header({ active }: { active?: NavKey }) {
                     </div>
                   </div>
                 </div>
+              ) : item.external ? (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackKakaoChatClick("nav")}
+                  style={{ color: active === item.key ? "#A9647E" : "#473A3F", whiteSpace: "nowrap" }}
+                >
+                  {item.label}
+                </a>
               ) : (
                 <Link
                   key={item.href}
@@ -219,6 +231,20 @@ export function Header({ active }: { active?: NavKey }) {
         >
           {NAV.map((item) => (
             <div key={item.href} style={{ display: "flex", flexDirection: "column" }}>
+              {item.external ? (
+                <a
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => {
+                    trackKakaoChatClick("nav_mobile");
+                    setMenuOpen(false);
+                  }}
+                  style={{ padding: "16px 4px", fontSize: 16, color: "#473A3F", borderBottom: "1px solid #EBDCE0" }}
+                >
+                  {item.label}
+                </a>
+              ) : (
               <Link
                 href={item.href}
                 onClick={() => setMenuOpen(false)}
@@ -231,6 +257,7 @@ export function Header({ active }: { active?: NavKey }) {
               >
                 {item.label}
               </Link>
+              )}
               {item.children && (
                 <div style={{ display: "flex", flexDirection: "column", paddingBottom: 6, borderBottom: "1px solid #EBDCE0" }}>
                   {item.children

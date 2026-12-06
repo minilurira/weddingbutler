@@ -72,11 +72,6 @@ export function trackPurchase(info: PurchaseInfo) {
   });
 }
 
-/** 문의 전송 성공 */
-export function trackContact(topic: string) {
-  gtag("event", "generate_lead", { topic });
-}
-
 /** 예약 창 열림 */
 export function trackReservationOpen(plan: string) {
   gtag("event", "reservation_open", { plan });
@@ -87,7 +82,7 @@ export function trackContactPageView() {
   gtag("event", "contact_page_view");
 }
 
-/** GNB 예약문의(카카오채널 채팅) 클릭 */
+/** 카카오채널 채팅 클릭 (location: gnb·gnb_mobile·floating·nav·nav_mobile·contact) */
 export function trackKakaoChatClick(location: string) {
   gtag("event", "kakao_chat_click", { location });
 }

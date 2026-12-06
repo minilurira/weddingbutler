@@ -102,7 +102,7 @@ export const PRIVACY_HTML = `
         </tr>
       </thead>
       <tbody>
-        <tr><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">문의</td><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">성함, 연락처, 예식 예정일, 예식장 지역, 문의 유형, 문의 내용</td><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#9A8189;">―</td></tr>
+        <tr><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">문의(카카오톡 채널 상담)</td><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">카카오톡 프로필 이름, 상담 중 이용자가 보낸 내용(성함, 연락처, 예식 예정일, 예식장 지역, 문의 내용 등)</td><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#9A8189;">―</td></tr>
         <tr><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">예약</td><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">의뢰인 성명, 휴대전화번호, 이메일, 예식 일시 및 장소, 예상 하객 규모, 요금제</td><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">신랑·신부 성명, 요청 사항, 알게 된 경로(예약 시 선택)</td></tr>
         <tr><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">인수자·확인 담당자 지정</td><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">성명, 의뢰인과의 관계, 휴대전화번호</td><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#9A8189;">―</td></tr>
         <tr><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">현장 접수</td><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">하객 성명, 봉투 고유번호, 신랑측·신부측 구분, 식권 배부 매수</td><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#9A8189;">―</td></tr>
@@ -116,7 +116,7 @@ export const PRIVACY_HTML = `
   <p style="font-size:14.5px; line-height:1.95; color:#4A3B41; margin:0 0 8px;">카드번호·유효기간 등 결제 인증정보는 결제대행사(KG이니시스)가 자사 결제창에서 직접 수집하며, 회사는 이를 수집·보유하지 아니합니다.</p>
   <p style="font-size:14.5px; line-height:1.95; color:#8E4E66; margin:0 0 14px;">밀봉 방식에서는 하객이 낸 금액을 수집·기록하지 아니합니다.</p>
   <p style="font-size:14.5px; line-height:1.95; color:#4A3B41; margin:0 0 8px;">(2) 자동 생성·수집 정보 — 접속 로그, 접속 IP, 쿠키, 서비스 이용 기록, 결제 기록, 운영 구역 촬영 영상, 행태정보(방문 페이지, 유입 경로, 체류 시간, 기기·브라우저 종류 등. 제13항)</p>
-  <p style="font-size:14.5px; line-height:1.95; color:#4A3B41; margin:0 0 8px;">(3) 수집 방법 — 사이트 예약·문의 양식, 전화·문자·카카오톡 채널 상담, 예약 사전 확인 통화, 현장 접수 기록 및 인계확인서. 예약 양식의 '알게 된 경로'는 이용자가 직접 선택하며, 접속한 링크 주소에 포함된 채널 표시(src 값)가 있으면 미리 선택되어 보이고 이용자가 바꿀 수 있습니다. 이 값은 예약을 완료하기 전까지 브라우저의 임시 저장소(sessionStorage)에만 보관되고 브라우저를 닫으면 삭제됩니다.</p>
+  <p style="font-size:14.5px; line-height:1.95; color:#4A3B41; margin:0 0 8px;">(3) 수집 방법 — 사이트 예약 양식, 전화·문자·카카오톡 채널 상담(문의는 카카오톡 채널로만 받습니다), 예약 사전 확인 통화, 현장 접수 기록 및 인계확인서. 예약 양식의 '알게 된 경로'는 이용자가 직접 선택하며, 접속한 링크 주소에 포함된 채널 표시(src 값)가 있으면 미리 선택되어 보이고 이용자가 바꿀 수 있습니다. 이 값은 예약을 완료하기 전까지 브라우저의 임시 저장소(sessionStorage)에만 보관되고 브라우저를 닫으면 삭제됩니다.</p>
 
   <h2 style="font-family:'Noto Serif KR',serif; font-size:17px; font-weight:600; margin:40px 0 12px; padding-top:28px; border-top:1px solid #EBDCE0;">4. 하객의 개인정보 처리에 관한 사항</h2>
   <p style="font-size:14.5px; line-height:1.95; color:#4A3B41; margin:0 0 8px;">(1) 회사는 축의금 접수 시 하객의 성명과 봉투 고유번호, 신랑측·신부측 구분을 기록합니다. 의뢰인이 개봉 집계 방식을 선택한 경우에는 접수 마감 후 봉투별 금액을 추가로 기록합니다. 이는 정산 리포트를 작성하기 위한 최소한의 항목입니다.</p>
@@ -281,7 +281,7 @@ export const PRIVACY_HTML = `
         <tr><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">제2차 개정</td><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">2026년 9월 21일</td><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">기록 방식(밀봉/개봉 집계) 선택제 도입에 따라 개봉 집계 시 봉투별 금액 처리 근거 신설. 위탁업체에 Vercel·Supabase 추가 및 개인정보 국외 이전 조항(제9항) 신설. 인수자·잔금 결제자, 환불 계좌, 현금영수증 등 실제 수집 항목 정비</td></tr>
         <tr><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">제3차 개정</td><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">2026년 10월 20일</td><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">Google Analytics 도입에 따라 행태정보 수집·이용 및 거부 방법(제13항) 신설. 위탁업체 및 국외 이전(제8항·제9항)에 Google LLC 추가. 처리 목적에 이용 통계 분석 추가</td></tr>
         <tr><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">제4차 개정</td><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">2026년 11월 22일</td><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">예약 시 선택 항목으로 '알게 된 경로' 수집 추가(제3항), 처리 목적에 마케팅 효과 분석 추가(제1항), 고객센터 연락처 변경</td></tr>
-        <tr><td style="padding:11px 14px; color:#4A3B41;">제5차 개정</td><td style="padding:11px 14px; color:#4A3B41;">2026년 12월 6일</td><td style="padding:11px 14px; color:#4A3B41;">QR 방명록 도입에 따라 하객의 방명록 기록, 감사 인사 전달을 위한 휴대폰 번호(필수 동의), 마케팅 정보 수신(선택 동의) 처리 항목 신설(제4항)</td></tr>
+        <tr><td style="padding:11px 14px; color:#4A3B41;">제5차 개정</td><td style="padding:11px 14px; color:#4A3B41;">2026년 12월 6일</td><td style="padding:11px 14px; color:#4A3B41;">QR 방명록 도입에 따라 하객의 방명록 기록, 감사 인사 전달을 위한 휴대폰 번호(필수 동의), 마케팅 정보 수신(선택 동의) 처리 항목 신설(제4항), 사이트 문의 양식 폐지 및 문의를 카카오톡 채널 상담으로 일원화(제4항)</td></tr>
       </tbody>
     </table>
   </div>
