@@ -41,7 +41,7 @@ export default async function RecordPage({
   searchParams,
 }: {
   params: { token: string };
-  searchParams: { admin?: string | string[] };
+  searchParams: { admin?: string | string[]; paymentId?: string | string[] };
 }) {
   const { token } = params;
 
@@ -78,13 +78,16 @@ export default async function RecordPage({
   const adminQuery = admin && adminParam ? `?admin=${encodeURIComponent(adminParam)}` : "";
   const hasSession = admin || hasCustomerSession(token, cookies().get(SESSION_COOKIE)?.value);
 
+  // 감사 인사 결제창(모바일)에서 돌아오면 방명록 메뉴를 먼저 연다
+  const payReturn = typeof searchParams.paymentId === "string";
+
   // "방명록" 메뉴: 신랑신부 감사 인사(사진·문구)와 하객 축하 메시지. 불러오지 못하면 메뉴를 숨긴다.
   async function guestbookPanel() {
     const gb = await getRecordGuestbook(token, viewer);
     if (gb.state !== "ok") return null;
     // report 도메인에서는 /t/ 주소가 기록 주소로 바뀌므로 감사 페이지 미리보기는 홈페이지 주소로 연다
     const previewUrl = `${isReportHost(host) ? "https://weddingbutler.co.kr" : ""}/t/${gb.guestbookCode}`;
-    return <GuestbookPanel info={gb} apiBase={`${base}/guestbook`} previewUrl={previewUrl} downloadUrl={`${base}/guestbook/download${adminQuery}`} />;
+    return <GuestbookPanel info={gb} apiBase={`${base}/guestbook`} previewUrl={previewUrl} downloadUrl={`${base}/guestbook/download${adminQuery}`} canSend={!admin} />;
   }
 
   // 예식 전(축의 기록이 열리기 전) 확정 예약: 문자 인증 뒤 방명록 메뉴만 연다 (예약 확정 알림톡이 이 주소로 안내)
@@ -188,7 +191,7 @@ export default async function RecordPage({
         {banner}
         <RecordFrame>
           {panel ? (
-            <RecordMenu items={[{ key: "record", label: "축의 기록", content: record }, { key: "guestbook", label: "방명록", content: panel }]} />
+            <RecordMenu initial={payReturn ? "guestbook" : undefined} items={[{ key: "record", label: "축의 기록", content: record }, { key: "guestbook", label: "방명록", content: panel }]} />
           ) : record}
         </RecordFrame>
       </>
@@ -213,7 +216,7 @@ export default async function RecordPage({
     <>
       {banner}
       {live && <LiveRefresh />}
-      <RecordView meta={{ ...payload.meta, downloadUrl, supportPhone: SUPPORT_PHONE }} entries={payload.entries} guestbook={panel ?? undefined} />
+      <RecordView meta={{ ...payload.meta, downloadUrl, supportPhone: SUPPORT_PHONE }} entries={payload.entries} guestbook={panel ?? undefined} initialTab={payReturn && panel ? "guestbook" : undefined} />
     </>
   );
 }
