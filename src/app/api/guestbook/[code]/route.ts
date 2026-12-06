@@ -23,6 +23,8 @@ export async function POST(req: Request, { params }: Ctx) {
   if (name && guestbookProblem(name, message)) {
     return NextResponse.json({ error: "problem", message: "남길 수 없는 표현이 들어 있어요. 문구를 고쳐 주세요." }, { status: 422 });
   }
+  // 개인정보 수집·이용 동의와 휴대폰 번호는 필수 (2026-12-06 루리 결정)
+  if (body.privacy !== true) return NextResponse.json({ error: "consent_required", message: "[필수] 개인정보 수집·이용에 동의해 주세요." }, { status: 400 });
   return relay(await guestbookFetch(`g/${params.code}`, {
     method: "POST",
     body: JSON.stringify({

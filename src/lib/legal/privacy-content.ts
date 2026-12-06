@@ -126,8 +126,8 @@ export const PRIVACY_HTML = `
   <p style="font-size:14.5px; line-height:1.95; color:#4A3B41; margin:0 0 8px;">(5) 회사는 하객의 개인정보를 정산·인계 외의 목적으로 이용하지 않으며 제3자에게 제공하지 않습니다.</p>
   <p style="font-size:14.5px; line-height:1.95; color:#4A3B41; margin:0 0 8px;">(6) 버틀러가 업무를 위해 기기에 저장한 기록 사본은 업무 종료 후 지체 없이 파기하며, 회사는 이를 확인합니다.</p>
   <h3 style="font-size:14px; font-weight:500; color:#A9647E; margin:16px 0 6px;">QR 방명록</h3>
-<p style="font-size:14.5px; line-height:1.95; color:#4A3B41; margin:0 0 8px;">(7) 회사는 의뢰인이 요청한 경우 예식장에 QR 방명록을 운영합니다. 하객은 QR 코드로 연결된 화면에서 신랑측·신부측 구분, 성명, 축하 메시지(선택)를 남길 수 있으며, 성명과 축하 메시지는 의뢰인(신랑·신부)에게 전달됩니다.</p>
-<p style="font-size:14.5px; line-height:1.95; color:#4A3B41; margin:0 0 8px;">(8) 하객이 [선택] 개인정보 수집·이용에 동의한 경우에 한하여 휴대폰 번호를 수집하며, 신랑·신부의 감사 인사 페이지 링크를 카카오 알림톡(실패 시 문자)으로 1회 전달하는 데에만 이용합니다. 휴대폰 번호는 예식일로부터 30일이 지나면 파기합니다. 동의하지 않아도 방명록은 남길 수 있습니다.</p>
+<p style="font-size:14.5px; line-height:1.95; color:#4A3B41; margin:0 0 8px;">(7) 회사는 의뢰인이 요청한 경우 예식장에 QR 방명록을 운영합니다. 하객은 QR 코드로 연결된 화면에서 신랑측·신부측 구분, 성명, 휴대폰 번호, 축하 메시지(선택)를 남길 수 있으며, 성명과 축하 메시지는 의뢰인(신랑·신부)에게 전달됩니다.</p>
+<p style="font-size:14.5px; line-height:1.95; color:#4A3B41; margin:0 0 8px;">(8) 방명록 작성 시 하객의 휴대폰 번호를 [필수] 개인정보 수집·이용 동의를 받아 수집하며, 신랑·신부의 감사 인사 페이지 링크를 카카오 알림톡(실패 시 문자)으로 1회 전달하는 데에만 이용합니다. 휴대폰 번호는 예식일로부터 30일이 지나면 파기합니다. 이 동의는 방명록 작성에 필요하므로, 동의하지 않으면 방명록을 남길 수 없습니다.</p>
 <p style="font-size:14.5px; line-height:1.95; color:#4A3B41; margin:0 0 8px;">(9) 하객이 [선택] 마케팅 정보 수집·이용 및 수신에 동의한 경우, 회사는 성명과 휴대폰 번호를 웨딩버틀러 서비스·이벤트·할인 혜택 등 광고성 정보 안내(문자, 카카오톡)에 이용하며, 동의 철회 또는 수신 거부 시까지 보관합니다. 회사는 관련 법령에 따라 2년마다 수신 동의 여부를 확인하고, 하객은 받은 메시지의 수신거부 안내나 카카오톡 채널 1:1 문의로 언제든 동의를 철회할 수 있습니다.</p>
 <p style="font-size:14.5px; line-height:1.95; color:#4A3B41; margin:0 0 8px;">(10) 방명록 화면에서 남긴 기록에는 과도한 반복 작성을 막기 위해 접속 IP 주소를 변환한 값(원래 주소를 알 수 없는 값)이 함께 저장되며, 방명록과 함께 파기합니다. 의뢰인이 올린 신랑·신부 사진과 감사 문구는 감사 인사 페이지에 게시되며, 예식일로부터 180일이 지나면 페이지를 닫습니다.</p>
 
@@ -281,7 +281,7 @@ export const PRIVACY_HTML = `
         <tr><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">제2차 개정</td><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">2026년 9월 21일</td><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">기록 방식(밀봉/개봉 집계) 선택제 도입에 따라 개봉 집계 시 봉투별 금액 처리 근거 신설. 위탁업체에 Vercel·Supabase 추가 및 개인정보 국외 이전 조항(제9항) 신설. 인수자·잔금 결제자, 환불 계좌, 현금영수증 등 실제 수집 항목 정비</td></tr>
         <tr><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">제3차 개정</td><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">2026년 10월 20일</td><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">Google Analytics 도입에 따라 행태정보 수집·이용 및 거부 방법(제13항) 신설. 위탁업체 및 국외 이전(제8항·제9항)에 Google LLC 추가. 처리 목적에 이용 통계 분석 추가</td></tr>
         <tr><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">제4차 개정</td><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">2026년 11월 22일</td><td style="padding:11px 14px; border-bottom:1px solid #F2E6EA; color:#4A3B41;">예약 시 선택 항목으로 '알게 된 경로' 수집 추가(제3항), 처리 목적에 마케팅 효과 분석 추가(제1항), 고객센터 연락처 변경</td></tr>
-        <tr><td style="padding:11px 14px; color:#4A3B41;">제5차 개정</td><td style="padding:11px 14px; color:#4A3B41;">2026년 12월 6일</td><td style="padding:11px 14px; color:#4A3B41;">QR 방명록 도입에 따라 하객의 방명록 기록, 감사 인사 전달을 위한 휴대폰 번호(선택 동의), 마케팅 정보 수신(선택 동의) 처리 항목 신설(제4항)</td></tr>
+        <tr><td style="padding:11px 14px; color:#4A3B41;">제5차 개정</td><td style="padding:11px 14px; color:#4A3B41;">2026년 12월 6일</td><td style="padding:11px 14px; color:#4A3B41;">QR 방명록 도입에 따라 하객의 방명록 기록, 감사 인사 전달을 위한 휴대폰 번호(필수 동의), 마케팅 정보 수신(선택 동의) 처리 항목 신설(제4항)</td></tr>
       </tbody>
     </table>
   </div>
