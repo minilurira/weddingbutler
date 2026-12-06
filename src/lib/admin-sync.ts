@@ -12,6 +12,7 @@ export interface AdminSyncInput {
   name: string;
   side: Side | null;
   phone: string;
+  email?: string | null;
   venue: string;
   customerMemo: string | null;
   source?: string | null;
@@ -60,6 +61,7 @@ export async function syncReservationToAdmin(input: AdminSyncInput): Promise<voi
         couple: input.name.trim(),
         side: input.side ?? undefined,
         phone: input.phone.trim(),
+        email: input.email?.trim() || undefined,
         weddingDate: `${input.year}-${pad(input.month)}-${pad(input.day)}`,
         weddingTime: input.time,
         venue: input.venue?.trim() || "미정",

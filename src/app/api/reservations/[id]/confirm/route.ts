@@ -98,6 +98,7 @@ export async function POST(
       name: reservation.couple_name,
       side: reservation.side ?? null,
       phone: reservation.phone,
+      email: reservation.email ?? null,
       venue: reservation.venue ?? "",
       customerMemo: reservation.memo ?? null,
       source: reservation.source ?? null,
