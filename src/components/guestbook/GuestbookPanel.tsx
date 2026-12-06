@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import type { SetupInfo } from "@/lib/guestbook/api";
 import { resizeToJpeg } from "@/lib/invitation/resize";
-import { GB, Label, Logo, Names, Wrap } from "./ui";
+import { GB, Label, Names } from "./ui";
 
 type Info = Extract<SetupInfo, { state: "ok" }>;
 
@@ -19,7 +19,11 @@ const st: React.CSSProperties = { fontSize: 15, fontWeight: 500, marginBottom: 4
 const sd: React.CSSProperties = { fontSize: 12.5, color: "#999999", marginBottom: 14, lineHeight: 1.6 };
 const nameInput: React.CSSProperties = { width: "100%", border: 0, borderBottom: "1px solid #DDDDDD", padding: "10px 2px", fontSize: 16, fontFamily: "inherit", outline: "none", borderRadius: 0, boxSizing: "border-box" };
 
-export default function SetupEditor({ token, info }: { token: string; info: Info }) {
+/**
+ * 신랑신부 "방명록" 메뉴: 하객 축하 메시지(예식 시작 후)·방명록 엑셀, 감사 인사 사진·문구·서명.
+ * 축의 기록 화면(report.weddingbutler.co.kr/<예약번호>) 안에 들어간다. apiBase = 브라우저 기준 기록 주소 + /guestbook
+ */
+export default function GuestbookPanel({ info, apiBase, previewUrl, downloadUrl }: { info: Info; apiBase: string; previewUrl: string; downloadUrl: string }) {
   const [photos, setPhotos] = useState(info.photoItems);
   const [message, setMessage] = useState(info.message || TEMPLATES[0].text);
   const [tpl, setTpl] = useState(info.message ? TEMPLATES.find((t) => t.text === info.message.trim())?.key ?? "custom" : "warm");
@@ -46,7 +50,7 @@ export default function SetupEditor({ token, info }: { token: string; info: Info
           throw new Error("사진을 읽지 못했어요. JPG·PNG 사진으로 올려 주세요.");
         }
       }
-      const res = await fetch(`/api/guestbook/setup/${token}/uploads`, {
+      const res = await fetch(`${apiBase}/uploads`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ files: blobs.map((b) => ({ type: "image/jpeg", size: b.size })) }),
@@ -74,7 +78,7 @@ export default function SetupEditor({ token, info }: { token: string; info: Info
     setBusy("save");
     setNote(null);
     try {
-      const res = await fetch(`/api/guestbook/setup/${token}`, {
+      const res = await fetch(apiBase, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ groomName, brideName, message, photos: nextPhotos.map((p) => p.path) }),
@@ -95,7 +99,7 @@ export default function SetupEditor({ token, info }: { token: string; info: Info
     const win = window.open("about:blank", "_blank");
     const ok = editable ? await save(photos, "저장하고 미리보기를 열었어요.") : true;
     if (win) {
-      if (ok) win.location.href = `/t/${info.guestbookCode}`;
+      if (ok) win.location.href = previewUrl;
       else win.close();
     }
   }
@@ -111,9 +115,8 @@ export default function SetupEditor({ token, info }: { token: string; info: Info
   const shown = info.entries.filter((e) => tab === "전체" || e.side === tab);
 
   return (
-    <Wrap style={{ padding: "0 22px 40px" }}>
-      <div style={{ padding: "36px 0 26px", textAlign: "center" }}>
-        <Logo style={{ marginBottom: 34 }} />
+    <div style={{ maxWidth: 520, width: "100%", margin: "0 auto", color: GB.text }}>
+      <div style={{ padding: "8px 0 26px", textAlign: "center" }}>
         <Label>THANK YOU PAGE</Label>
         <Names groom={groomName || info.groom} bride={brideName || info.bride} />
         <div style={{ fontFamily: GB.serif, fontSize: 14.5, color: GB.soft, lineHeight: 1.8 }}>
@@ -126,7 +129,10 @@ export default function SetupEditor({ token, info }: { token: string; info: Info
       {info.started && (
         <div style={sec}>
           <div style={st}>하객 축하 메시지 <span style={{ color: GB.pink }}>{info.entries.length}</span></div>
-          <div style={sd}>QR 방명록에 남겨 주신 축하 메시지예요.</div>
+          <div style={{ ...sd, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+            <span>QR 방명록에 남겨 주신 축하 메시지예요.</span>
+            <a href={downloadUrl} style={{ flexShrink: 0, fontSize: 12.5, color: GB.text, border: "1px solid #DDDDDD", borderRadius: 16, padding: "6px 12px", textDecoration: "none" }}>방명록 엑셀</a>
+          </div>
           <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>
             {(["전체", "신랑측", "신부측"] as const).map((t) => (
               <button key={t} type="button" onClick={() => setTab(t)} style={{ fontSize: 12.5, padding: "6px 12px", borderRadius: 16, cursor: "pointer", fontFamily: "inherit", border: `1px solid ${tab === t ? GB.pink : "#E3E3E3"}`, color: tab === t ? GB.pink : "#666666", background: tab === t ? GB.pinkBg : "#FFFFFF" }}>
@@ -206,8 +212,8 @@ export default function SetupEditor({ token, info }: { token: string; info: Info
       </div>
       <div style={{ background: GB.gray, borderRadius: 10, padding: 14, fontSize: 12.5, color: "#777777", lineHeight: 1.7, marginTop: 18 }}>
         감사 인사를 보내기 전까지 언제든 고칠 수 있어요. 감사 알림톡은 예식이 끝난 뒤 웨딩버틀러가 방명록에서 동의한 하객분들께 보내 드려요.
-        {!info.started && <><br /><br />예식이 시작되면 이 화면에서 하객분들이 남긴 축하 메시지도 볼 수 있어요.</>}
+        {!info.started && <><br /><br />예식이 시작되면 이 메뉴에서 하객분들이 남긴 축하 메시지를 보고 엑셀로 내려받을 수 있어요.</>}
       </div>
-    </Wrap>
+    </div>
   );
 }

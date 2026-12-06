@@ -27,12 +27,15 @@ export type SetupInfo =
       started: boolean;
       entries: SetupEntry[];
       guestbookCode: string;
+      /** prep: 축의 기록이 열리기 전(예식 전), open: 축의 기록이 열림 */
+      phase: "prep" | "open";
+      plan: "small" | "standard" | "premium";
+      coupleName: string;
     } & PublicInfo)
   | { state: "not_found" }
   | { state: "unavailable" };
 
 export const isGuestbookCode = (v: string) => /^[a-z2-9]{8}$/.test(v);
-export const isSetupToken = (v: string) => /^[A-Za-z0-9_-]{24}$/.test(v);
 export const isThanksToken = (v: string) => /^(?:[a-z2-9]{8}|[A-Za-z0-9_-]{12})$/.test(v);
 
 function adminOrigin() {
@@ -84,9 +87,12 @@ export async function getThanks(token: string): Promise<ThanksInfo> {
   return (await getJson(`t/${token}`)) as ThanksInfo;
 }
 
-export async function getSetup(token: string): Promise<SetupInfo> {
-  if (!isSetupToken(token)) return { state: "not_found" };
-  return (await getJson(`p/${token}`)) as SetupInfo;
+/**
+ * 축의 기록 주소(예약번호 또는 기록 토큰)의 "방명록" 메뉴 데이터.
+ * 호출하는 쪽이 문자 인증 쿠키나 관리자 미리보기 서명을 먼저 확인해야 한다.
+ */
+export async function getRecordGuestbook(token: string, viewer: "customer" | "admin"): Promise<SetupInfo> {
+  return (await getJson(`r/${encodeURIComponent(token)}?viewer=${viewer}`)) as SetupInfo;
 }
 
 /** 어드민 응답을 그대로 브라우저에 돌려준다 */

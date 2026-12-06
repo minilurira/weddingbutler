@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import type { RecordPayload } from '@/types/record';
 import { computeStats } from '@/lib/record-stats';
 import { krDate, krDateTime, krTime } from '@/lib/format';
@@ -11,7 +11,7 @@ import { IconDownload, IconLock, IconVideo } from './icons';
 import { RecordFooter } from './RecordFrame';
 import { RecordVideos, videosOf } from './RecordVideos';
 
-type Tab = 'summary' | 'list';
+type Tab = 'summary' | 'list' | 'guestbook';
 
 const PLAN_LABEL = { small: '스몰케어 · 한쪽', standard: '스탠다드 · 한쪽', premium: '프리미엄 · 양가' } as const;
 
@@ -20,7 +20,7 @@ const PLAN_LABEL = { small: '스몰케어 · 한쪽', standard: '스탠다드 ·
  * 스몰은 S17(다운로드 전용)을 따로 렌더할 것 — 서버가 entries를 403으로 막는다(AC-07).
  * payload는 서버에서 권한 검증·마스킹이 끝난 값이어야 한다.
  */
-export function RecordView({ meta, entries }: RecordPayload) {
+export function RecordView({ meta, entries, guestbook }: RecordPayload & { guestbook?: ReactNode }) {
   const [tab, setTab] = useState<Tab>('summary');
   const opened = meta.recordMode === 'opened';
   const premium = meta.plan === 'premium';
@@ -71,6 +71,11 @@ export function RecordView({ meta, entries }: RecordPayload) {
             <button role="tab" id="tab-list" aria-controls="panel-list" aria-selected={tab === 'list'} className="wbr-tab" onClick={() => setTab('list')}>
               하객 리스트 {entries.length}
             </button>
+            {guestbook && (
+              <button role="tab" id="tab-guestbook" aria-controls="panel-guestbook" aria-selected={tab === 'guestbook'} className="wbr-tab" onClick={() => setTab('guestbook')}>
+                방명록
+              </button>
+            )}
           </div>
           <div className="wbr-actions">
             {videos.length > 0 && (
@@ -120,9 +125,13 @@ export function RecordView({ meta, entries }: RecordPayload) {
               ]}
             />
           </div>
-        ) : (
+        ) : tab === 'list' ? (
           <div id="panel-list" role="tabpanel" aria-labelledby="tab-list">
             <GuestList entries={entries} opened={opened} showSideFilter={premium} />
+          </div>
+        ) : (
+          <div id="panel-guestbook" role="tabpanel" aria-labelledby="tab-guestbook">
+            {guestbook}
           </div>
         )}
 

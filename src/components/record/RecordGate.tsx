@@ -12,7 +12,7 @@ const ERRORS: Record<string, string> = {
 };
 
 /** S14 — 예약자 휴대폰 문자 인증. 성공하면 서버가 쿠키를 주고 페이지를 다시 그린다. */
-export function RecordGate({ token, coupleName, phoneMasked }: { token: string; coupleName: string; phoneMasked: string }) {
+export function RecordGate({ token, coupleName, phoneMasked, lead }: { token: string; coupleName: string; phoneMasked: string; lead?: string }) {
   const router = useRouter();
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState('');
@@ -60,7 +60,7 @@ export function RecordGate({ token, coupleName, phoneMasked }: { token: string; 
     <section className="wbr-card wbr-gate">
       <h1>{coupleName ? `${coupleName} 님의 축의 기록` : '축의 기록'}</h1>
       <p className="wbr-gate__lead">
-        하객 개인정보 보호를 위해 예약하신 휴대폰 번호{phoneMasked ? `(${phoneMasked})` : ''}로 본인 확인을 해 주세요.
+        {lead ?? '하객 개인정보 보호를 위해'} 예약하신 휴대폰 번호{phoneMasked ? `(${phoneMasked})` : ''}로 본인 확인을 해 주세요.
       </p>
       {!sent ? (
         <button type="button" className="wbr-btn wbr-btn--primary wbr-btn--block" onClick={sendCode} disabled={busy}>
