@@ -9,8 +9,8 @@ export type RecordInfo =
   | { state: "ok"; status: string; plan: PlanCode; coupleName: string; phoneMasked: string; expiresAt: string | null; videos?: RecordVideo[] }
   | { state: "expired"; expiresAt?: string }
   | { state: "not_found" }
-  /** 예약번호로 연 주소인데 기록이 아직 열리지 않음(작성 전·작성 중) */
-  | { state: "preparing" }
+  /** 예약번호로 연 주소인데 기록이 아직 열리지 않음(작성 전·작성 중). 확정 예약이면 guestbook: true → 문자 인증 뒤 방명록 메뉴만 연다 */
+  | { state: "preparing"; guestbook?: boolean; plan?: PlanCode }
   | { state: "unavailable" };
 
 /** 어드민이 만드는 토큰은 base64url 24자 */
@@ -56,7 +56,10 @@ export async function getRecordInfo(token: string, viewer: Viewer): Promise<Reco
   const res = await adminFetch(`${encodeURIComponent(token)}${q(viewer)}`);
   if (!res) return { state: "unavailable" };
   if (res.status === 404) return { state: "not_found" };
-  if (res.status === 409) return { state: "preparing" };
+  if (res.status === 409) {
+    const body = (await res.json().catch(() => ({}))) as { guestbook?: boolean; plan?: PlanCode };
+    return { state: "preparing", ...(body.guestbook ? { guestbook: true, plan: body.plan } : {}) };
+  }
   if (res.status === 410) return { state: "expired", ...(await res.json().catch(() => ({}))) };
   if (!res.ok) {
     logError(`[record-api] info responded ${res.status}`);

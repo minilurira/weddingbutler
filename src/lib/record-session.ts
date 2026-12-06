@@ -37,3 +37,10 @@ export const isAdminPreview = (token: string, adminParam: string | undefined) =>
 
 /** 열람 쿠키는 그 기록 주소에서만 보낸다 (report 도메인이면 /<토큰>) */
 export const sessionCookiePath = (token: string, host: string | null) => recordBasePath(token, host);
+
+/** 기록 주소 아래 API에서 쓰는 열람자 확인: 관리자 미리보기 서명(?admin=) 또는 문자 인증 쿠키. 둘 다 없으면 null */
+export function recordViewer(token: string, adminParam: string | null | undefined, cookieValue: string | undefined): "admin" | "customer" | null {
+  if (isAdminPreview(token, adminParam ?? undefined)) return "admin";
+  if (hasCustomerSession(token, cookieValue)) return "customer";
+  return null;
+}
