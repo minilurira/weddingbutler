@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import type { SetupInfo } from "@/lib/guestbook/api";
 import { resizeToJpeg } from "@/lib/invitation/resize";
 import { GB, Label, Names } from "./ui";
+import ThanksSender from "./ThanksSender";
 
 type Info = Extract<SetupInfo, { state: "ok" }>;
 
@@ -23,7 +24,7 @@ const nameInput: React.CSSProperties = { width: "100%", border: 0, borderBottom:
  * 신랑신부 "방명록" 메뉴: 하객 축하 메시지(예식 시작 후)·방명록 엑셀, 감사 인사 사진·문구·서명.
  * 축의 기록 화면(report.weddingbutler.co.kr/<예약번호>) 안에 들어간다. apiBase = 브라우저 기준 기록 주소 + /guestbook
  */
-export default function GuestbookPanel({ info, apiBase, previewUrl, downloadUrl }: { info: Info; apiBase: string; previewUrl: string; downloadUrl: string }) {
+export default function GuestbookPanel({ info, apiBase, previewUrl, downloadUrl, canSend }: { info: Info; apiBase: string; previewUrl: string; downloadUrl: string; canSend: boolean }) {
   const [photos, setPhotos] = useState(info.photoItems);
   const [message, setMessage] = useState(info.message || TEMPLATES[0].text);
   const [tpl, setTpl] = useState(info.message ? TEMPLATES.find((t) => t.text === info.message.trim())?.key ?? "custom" : "warm");
@@ -155,6 +156,10 @@ export default function GuestbookPanel({ info, apiBase, previewUrl, downloadUrl 
         </div>
       )}
 
+      {info.started && info.thanks && (
+        <ThanksSender initial={info.thanks} apiBase={apiBase} canSend={canSend} beforePay={() => (editable ? save(photos, "저장했어요.") : Promise.resolve(true))} />
+      )}
+
       <div style={sec}>
         <div style={st}>사진</div>
         <div style={sd}>최대 {MAX_PHOTOS}장 · 첫 번째 사진이 대표 사진이 되고, 예식장 태블릿 QR 화면에도 나와요. 화살표로 순서를 바꿀 수 있어요.</div>
@@ -211,7 +216,7 @@ export default function GuestbookPanel({ info, apiBase, previewUrl, downloadUrl 
         )}
       </div>
       <div style={{ background: GB.gray, borderRadius: 10, padding: 14, fontSize: 12.5, color: "#777777", lineHeight: 1.7, marginTop: 18 }}>
-        감사 인사를 보내기 전까지 언제든 고칠 수 있어요. 감사 알림톡은 예식이 끝난 뒤 웨딩버틀러가 방명록에서 동의한 하객분들께 보내 드려요.
+        감사 인사를 보내기 전까지 언제든 고칠 수 있어요. 예식이 시작되면 이 메뉴에서 방명록에 동의한 하객분들께 감사 인사를 직접 보낼 수 있어요 (1명당 50원).
         {!info.started && <><br /><br />예식이 시작되면 이 메뉴에서 하객분들이 남긴 축하 메시지를 보고 엑셀로 내려받을 수 있어요.</>}
       </div>
     </div>

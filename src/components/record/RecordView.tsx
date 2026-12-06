@@ -20,8 +20,8 @@ const PLAN_LABEL = { small: '스몰케어 · 한쪽', standard: '스탠다드 ·
  * 스몰은 S17(다운로드 전용)을 따로 렌더할 것 — 서버가 entries를 403으로 막는다(AC-07).
  * payload는 서버에서 권한 검증·마스킹이 끝난 값이어야 한다.
  */
-export function RecordView({ meta, entries, guestbook }: RecordPayload & { guestbook?: ReactNode }) {
-  const [tab, setTab] = useState<Tab>('summary');
+export function RecordView({ meta, entries, guestbook, initialTab }: RecordPayload & { guestbook?: ReactNode; initialTab?: Tab }) {
+  const [tab, setTab] = useState<Tab>(initialTab ?? 'summary');
   const opened = meta.recordMode === 'opened';
   const premium = meta.plan === 'premium';
   const stats = useMemo(() => computeStats(entries, opened), [entries, opened]);

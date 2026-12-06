@@ -14,6 +14,31 @@ export interface PublicInfo {
 
 export type GuestbookInfo = ({ state: "ok"; write: "open" | "before" | "closed"; count: number } & PublicInfo) | { state: "not_found" } | { state: "unavailable" };
 export type ThanksInfo = ({ state: "ok"; guestName: string; message: string } & PublicInfo) | { state: "not_found" } | { state: "expired" } | { state: "unavailable" };
+export interface ThanksOrderView {
+  paymentId: string;
+  count: number;
+  amount: number;
+  status: "paid" | "sent";
+  paidAt: string | null;
+  sentAt: string | null;
+  result: { ok: number; failed: number; skipped: number; channel: string; configured: boolean } | null;
+}
+/** 신랑신부가 직접 결제하고 보내는 감사 인사 요약 (예식 시작 후). 하객 번호는 없다 */
+export interface ThanksSummary {
+  price: number;
+  minAmount: number;
+  targetCount: number;
+  amount: number;
+  sentCount: number;
+  failedCount: number;
+  resendCount: number;
+  testLeft: number;
+  testPerDay: number;
+  pendingPaymentId: string | null;
+  orders: ThanksOrderView[];
+  payerName?: string;
+  payerPhone?: string;
+}
 export interface SetupEntry { id: string; side: string; name: string; message: string; createdAt: string }
 export type SetupInfo =
   | ({
@@ -31,6 +56,7 @@ export type SetupInfo =
       phase: "prep" | "open";
       plan: "small" | "standard" | "premium";
       coupleName: string;
+      thanks: ThanksSummary | null;
     } & PublicInfo)
   | { state: "not_found" }
   | { state: "unavailable" };
