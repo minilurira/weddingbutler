@@ -59,13 +59,13 @@ export default function GuestbookForm({ code, groom, bride, photo }: { code: str
   const [done, setDone] = useState<{ name: string; thanks: boolean } | null>(null);
 
   const digits = phone.replace(/[^0-9]/g, "");
-  const needsConsent = digits.length > 0 && !privacy && !marketing;
 
   async function submit() {
     setError("");
     if (!side) return setError("신랑측·신부측을 골라 주세요.");
     if (!name.trim()) return setError("이름을 적어 주세요.");
-    if ((privacy || marketing) && !/^01[016789]\d{7,8}$/.test(digits)) return setError("휴대폰 번호를 확인해 주세요.");
+    if (!/^01[016789]\d{7,8}$/.test(digits)) return setError(digits ? "휴대폰 번호를 확인해 주세요." : "휴대폰 번호를 적어 주세요.");
+    if (!privacy) return setError("[필수] 개인정보 수집·이용에 동의해 주세요.");
     setSending(true);
     try {
       const res = await fetch(`/api/guestbook/${code}`, {
@@ -78,7 +78,7 @@ export default function GuestbookForm({ code, groom, bride, photo }: { code: str
         setError(body.message || (body.error === "closed" ? "방명록이 마감됐어요." : "남기지 못했어요. 잠시 후 다시 시도해 주세요."));
         return;
       }
-      setDone({ name: body.name || name.trim(), thanks: privacy && digits.length > 0 });
+      setDone({ name: body.name || name.trim(), thanks: true });
       window.scrollTo(0, 0);
     } catch {
       setError("인터넷 연결을 확인해 주세요.");
@@ -129,7 +129,6 @@ export default function GuestbookForm({ code, groom, bride, photo }: { code: str
 
         <label style={label} htmlFor="gb-phone">휴대폰 번호 <span style={{ color: GB.faint, fontSize: 12 }}>감사 인사를 받으실 번호</span></label>
         <input id="gb-phone" value={phone} inputMode="numeric" autoComplete="tel" placeholder="010-0000-0000" onChange={(e) => setPhone(formatPhone(e.target.value))} style={field} />
-        {needsConsent && <div style={{ fontSize: 12, color: GB.pink, marginTop: 6 }}>아래 동의를 체크해야 번호가 저장되고 감사 인사를 받을 수 있어요.</div>}
 
         <label style={label} htmlFor="gb-msg">축하 메시지 <span style={{ color: GB.faint, fontSize: 12 }}>선택</span></label>
         <textarea id="gb-msg" value={message} maxLength={300} onChange={(e) => setMessage(e.target.value)} rows={3} style={{ ...field, border: "1px solid #E5E5E5", borderRadius: 8, padding: 10, resize: "none" }} />
@@ -140,7 +139,7 @@ export default function GuestbookForm({ code, groom, bride, photo }: { code: str
         </div>
 
         {error && <div role="alert" style={{ marginTop: 14, fontSize: 13, color: "#C0392B", textAlign: "center" }}>{error}</div>}
-        <button type="button" disabled={sending} onClick={submit} style={{ width: "100%", marginTop: 22, background: GB.text, color: "#FFFFFF", padding: 16, borderRadius: 28, fontSize: 16, border: 0, cursor: "pointer", fontFamily: "inherit", opacity: sending ? 0.6 : 1 }}>
+        <button type="button" disabled={sending} onClick={submit} style={{ width: "100%", marginTop: 22, background: GB.text, color: "#FFFFFF", padding: 16, borderRadius: 28, fontSize: 16, border: 0, cursor: "pointer", fontFamily: "inherit", opacity: sending || !privacy ? 0.45 : 1 }}>
           {sending ? "남기는 중…" : "방명록 남기기"}
         </button>
         <div style={{ textAlign: "center", fontSize: 12, color: GB.faint, padding: "26px 0 6px" }}>웨딩버틀러</div>
