@@ -250,7 +250,7 @@ export default function InvitationPage() {
             </div>
             {!INVITATION_OPEN && (
               <p style={{ fontSize: 13, color: "#9A8189", margin: "16px 0 0" }}>
-                지금 오픈을 준비하고 있어요. 궁금한 점은 <Link href="/contact" style={{ color: "#A9647E", textDecoration: "underline" }}>문의하기</Link>로 남겨 주세요.
+                지금 오픈을 준비하고 있어요. 궁금한 점은 <Link href="/contact" style={{ color: "#A9647E", textDecoration: "underline" }}>카카오톡 채널</Link>로 문의해 주세요.
               </p>
             )}
           </div>

@@ -51,16 +51,6 @@ export interface AvailabilityResponse {
   blocked: string[];
 }
 
-export interface ContactInput {
-  name: string;
-  phone: string;
-  date: string;
-  area: string;
-  topic: string;
-  message: string;
-  agree: boolean;
-}
-
 /** 예약 시 묻는 "알게 된 경로" 선택지. 마지막 "기타"는 직접 입력. */
 export const SOURCE_OPTIONS = ["네이버 검색", "네이버 스마트플레이스", "인스타그램", "당근", "숨고", "크몽", "지인 소개", "블로그·카페 후기"] as const;
 export const SOURCE_OTHER = "기타";
