@@ -60,6 +60,27 @@ export default function GuestbookIntroPage() {
           </div>
         </section>
 
+        <section className="gbk-day">
+          <Eyebrow>ON THE DAY</Eyebrow>
+          <h2 style={h2}>축의대 위 태블릿에<br />QR을 띄워 드립니다</h2>
+          <Reveal>
+            <div>
+            <div className="gbk-desk">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/img/guestbook/desk.jpg" alt="웨딩버틀러가 지키는 축의대와 QR 방명록 태블릿 연출 이미지" />
+              <b>축의대 위 QR 방명록</b>
+              <Shot name="tablet" tablet alt="축의대에 놓는 태블릿의 QR 화면 예시" />
+            </div>
+            <ol className="gbk-day-steps">
+              <li><i>1</i>축의대에 태블릿 준비</li>
+              <li><i>2</i>하객이 휴대폰으로 QR 찍기</li>
+              <li><i>3</i>축하 글과 사진 남기기</li>
+            </ol>
+            </div>
+          </Reveal>
+          <p className="gbk-note">※ 연출 이미지입니다.</p>
+        </section>
+
         <section className="gbk-white">
           <h2 style={h2}>사진 한 장에서 감사 인사까지</h2>
           <Reveal>
