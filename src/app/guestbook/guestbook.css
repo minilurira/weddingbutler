@@ -70,6 +70,7 @@
 .reveal-in .gbk-wall blockquote:nth-of-type(3) { animation-delay: 1.5s, 3s; }
 .reveal-in .gbk-wall blockquote:nth-of-type(4) { animation-delay: 2s, 3.8s; }
 
-@media (prefers-reduced-motion: reduce) {
+/* 휴대폰 화면과 "동작 줄이기" 설정에서는 움직이지 않는다 */
+@media (max-width: 760px), (prefers-reduced-motion: reduce) {
   .gbk *, .gbk-flow li, .gbk-wall blockquote { animation: none !important; opacity: 1; }
 }
