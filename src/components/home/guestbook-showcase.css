@@ -1,0 +1,50 @@
+.gbs { padding: clamp(64px, 10vw, 110px) clamp(18px, 5vw, 24px); text-align: center; overflow: hidden;
+  background: radial-gradient(ellipse 60% 45% at 50% 52%, #fff 0%, rgba(255, 255, 255, 0) 70%); }
+.gbs-eyebrow { font-size: 14px; letter-spacing: 0.4em; color: #A9647E; margin: 0 0 16px; }
+.gbs h2 { font-size: clamp(23px, 4.8vw, 34px); font-weight: 400; margin: 0 0 12px; letter-spacing: -0.025em; line-height: 1.5; word-break: keep-all; }
+.gbs-sub { margin: 0; font-size: 15px; color: #8A6F78; }
+
+/* 가운데 태블릿 위로 휴대폰 두 대가 양옆에서 겹친다 */
+.gbs-stage { position: relative; max-width: 940px; margin: 56px auto 0; padding: 40px 0; }
+.gbs-stage img { display: block; height: auto; background: #fff; border: 8px solid #1F1519; box-shadow: 0 24px 50px rgba(60, 30, 45, 0.24); }
+.gbs-stage .gbs-tablet { width: 64%; margin: 0 auto; border-radius: 24px; }
+.gbs-stage .gbs-write, .gbs-stage .gbs-thanks { position: absolute; z-index: 1; bottom: 0; width: 22%; border-radius: 30px; }
+.gbs-write { left: 0; transform: rotate(-6deg); }
+.gbs-thanks { right: 0; transform: rotate(6deg); }
+.gbs-bubble { position: absolute; z-index: 2; background: #fff; border-radius: 20px 20px 20px 4px; padding: 11px 17px; font-size: 14px; box-shadow: 0 12px 30px rgba(80, 40, 55, 0.16); white-space: nowrap; }
+.gbs-b1 { left: 4%; top: 0; }
+.gbs-b2 { right: 5%; top: 8px; border-radius: 20px 20px 4px 20px; }
+
+.gbs-steps { list-style: none; padding: 0; margin: 40px auto 0; max-width: 860px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.gbs-steps i { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: #33232A; color: #fff; font-size: 18px; font-style: italic; margin-bottom: 10px; }
+.gbs-steps b { display: block; font-weight: 400; font-size: 17px; }
+.gbs-steps span { font-size: 13.5px; color: #8A6F78; }
+.gbs-btn { display: inline-block; margin-top: 40px; background: #33232A; color: #fff; border-radius: 999px; padding: 15px 34px; font-size: 15px; }
+
+/* 움직임: 회전(transform)과 겹치지 않게 translate·scale만 움직인다 */
+@keyframes gbs-left { from { opacity: 0; translate: 120px 30px; } }
+@keyframes gbs-right { from { opacity: 0; translate: -120px 30px; } }
+@keyframes gbs-pop { from { opacity: 0; scale: 0.5; } }
+@keyframes gbs-float { 50% { translate: 0 -12px; } }
+.reveal-in .gbs-write { animation: gbs-left 1s 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both, gbs-float 4.5s 1.3s ease-in-out infinite; }
+.reveal-in .gbs-thanks { animation: gbs-right 1s 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both, gbs-float 4.5s 2.4s ease-in-out infinite; }
+.reveal-in .gbs-bubble { animation: gbs-pop 0.6s 1.2s cubic-bezier(0.3, 1.5, 0.5, 1) both, gbs-float 5s 1.8s ease-in-out infinite; }
+.reveal-in .gbs-b2 { animation-delay: 1.8s, 3s; }
+
+@media (max-width: 760px) {
+  .gbs-stage { padding: 52px 0 264px; margin-top: 32px; }
+  .gbs-stage .gbs-tablet { width: 100%; border-width: 6px; border-radius: 16px; }
+  .gbs-stage .gbs-write, .gbs-stage .gbs-thanks { width: 40%; border-width: 6px; border-radius: 22px; }
+  .gbs-write { left: 5%; }
+  .gbs-thanks { right: 5%; }
+  .gbs-bubble { font-size: 12.5px; padding: 9px 13px; }
+  .gbs-b1 { left: 0; }
+  .gbs-b2 { right: 0; top: 14px; }
+  .gbs-steps { gap: 8px; margin-top: 28px; word-break: keep-all; }
+  .gbs-steps b { font-size: 14px; }
+  .gbs-steps span { font-size: 12px; }
+}
+/* 휴대폰 화면과 "동작 줄이기" 설정에서는 움직이지 않는다 */
+@media (max-width: 760px), (prefers-reduced-motion: reduce) {
+  .gbs img, .gbs-bubble { animation: none !important; }
+}
