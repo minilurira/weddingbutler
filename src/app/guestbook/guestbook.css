@@ -31,7 +31,7 @@
 .gbk-wall blockquote:nth-of-type(3) { left: 24px; top: 55%; transform: rotate(2deg); }
 .gbk-wall blockquote:nth-of-type(4) { right: 24px; top: 70%; transform: rotate(-2deg); }
 
-.gbk-white > .gbk-phone { margin-top: 40px; }
+.gbk-thanks { margin-top: 40px; }
 .gbk-note { margin: 22px 0 0; font-size: 12.5px; color: #8A6F78; }
 .gbk section.gbk-trust { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; padding-top: 48px; padding-bottom: 48px; }
 .gbk-trust div { background: #fff; border-radius: 18px; padding: 24px 28px; width: min(300px, 100%); }
@@ -47,4 +47,29 @@
   .gbk-flow { grid-template-columns: repeat(2, 1fr); }
   .gbk-wall { display: flex; flex-direction: column; gap: 12px; align-items: center; }
   .gbk-wall blockquote { position: static; transform: none !important; max-width: 100%; width: min(320px, 100%); }
+}
+
+/* 움직임. 위치를 잡는 transform(회전)과 겹치지 않게 translate·scale 속성만 움직인다. */
+@keyframes gbk-up { from { opacity: 0; translate: 0 36px; } }
+@keyframes gbk-in { from { opacity: 0; translate: 70px 40px; } }
+@keyframes gbk-pop { from { opacity: 0; scale: 0.6; } }
+@keyframes gbk-float { 50% { translate: 0 -12px; } }
+.gbk-hero > .gbk-eyebrow, .gbk-hero > h1, .gbk-hero > p { animation: gbk-up 0.9s ease both; }
+.gbk-hero > h1 { animation-delay: 0.15s; }
+.gbk-hero > p:not(.gbk-eyebrow) { animation-delay: 0.3s; }
+.gbk-stage > .gbk-tab { animation: gbk-up 1s 0.45s ease both; }
+.gbk-stage > .gbk-hero-phone { animation: gbk-in 1s 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both, gbk-float 4.5s 1.9s ease-in-out infinite; }
+
+.gbk-flow li, .gbk-wall blockquote { opacity: 0; }
+.reveal-in .gbk-flow li { opacity: 1; animation: gbk-pop 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.reveal-in .gbk-flow li:nth-child(2) { animation-delay: 0.25s; }
+.reveal-in .gbk-flow li:nth-child(3) { animation-delay: 0.5s; }
+.reveal-in .gbk-flow li:nth-child(4) { animation-delay: 0.75s; }
+.reveal-in .gbk-wall blockquote { opacity: 1; animation: gbk-pop 0.6s 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both, gbk-float 5s 1.4s ease-in-out infinite; }
+.reveal-in .gbk-wall blockquote:nth-of-type(2) { animation-delay: 1s, 2.2s; }
+.reveal-in .gbk-wall blockquote:nth-of-type(3) { animation-delay: 1.5s, 3s; }
+.reveal-in .gbk-wall blockquote:nth-of-type(4) { animation-delay: 2s, 3.8s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gbk *, .gbk-flow li, .gbk-wall blockquote { animation: none !important; opacity: 1; }
 }

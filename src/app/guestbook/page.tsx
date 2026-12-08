@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { OpenModalButton } from "@/components/OpenModalButton";
+import { Reveal } from "@/components/Reveal";
 import { fontDisplay, fontSerif } from "@/lib/style";
 import { OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./guestbook.css";
@@ -61,32 +62,38 @@ export default function GuestbookIntroPage() {
 
         <section className="gbk-white">
           <h2 style={h2}>사진 한 장에서 감사 인사까지</h2>
-          <ol className="gbk-flow">
-            {STEPS.map(([title, sub, path]) => (
-              <li key={title}>
-                <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg></i>
-                <b style={h2}>{title}</b>
-                <span>{sub}</span>
-              </li>
-            ))}
-          </ol>
+          <Reveal>
+            <ol className="gbk-flow">
+              {STEPS.map(([title, sub, path]) => (
+                <li key={title}>
+                  <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg></i>
+                  <b style={h2}>{title}</b>
+                  <span>{sub}</span>
+                </li>
+              ))}
+            </ol>
+          </Reveal>
         </section>
 
         <section>
           <Eyebrow>FOR THE COUPLE</Eyebrow>
           <h2 style={h2}>한 분 한 분의 마음이 모여요</h2>
-          <div className="gbk-wall">
-            <Shot name="couple" alt="신랑신부가 하객 축하 메시지를 모아 보는 화면 예시" />
-            {MESSAGES.map(([who, text]) => (
-              <blockquote key={who}><small>{who}</small>{text}</blockquote>
-            ))}
-          </div>
+          <Reveal>
+            <div className="gbk-wall">
+              <Shot name="couple" alt="신랑신부가 하객 축하 메시지를 모아 보는 화면 예시" />
+              {MESSAGES.map(([who, text]) => (
+                <blockquote key={who}><small>{who}</small>{text}</blockquote>
+              ))}
+            </div>
+          </Reveal>
         </section>
 
         <section className="gbk-white">
           <Eyebrow>THANK YOU</Eyebrow>
           <h2 style={h2}>예식이 끝나면,<br />감사 인사가 도착해요</h2>
-          <Shot name="thanks" alt="하객이 받는 감사 인사 화면 예시" />
+          <Reveal>
+            <Shot name="thanks" className="gbk-thanks" alt="하객이 받는 감사 인사 화면 예시" />
+          </Reveal>
           <p className="gbk-note">※ 감사 인사 알림톡 발송은 별도 유료이며, 원할 때만 보냅니다.</p>
         </section>
 
