@@ -7,6 +7,7 @@ const PAGES: { route: string; updated: string }[] = [
   { route: "", updated: "2026-11-14" },
   { route: "/service", updated: "2026-10-26" },
   { route: "/pricing", updated: "2026-10-29" },
+  { route: "/guestbook", updated: "2026-12-08" },
   { route: "/invitation", updated: "2026-10-27" },
   { route: "/ceo", updated: "2026-11-11" },
   { route: "/contact", updated: "2026-12-07" },

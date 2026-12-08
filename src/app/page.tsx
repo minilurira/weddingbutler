@@ -8,6 +8,7 @@ import { FaqAccordion } from "@/components/home/FaqAccordion";
 import { PriceTeaserCards } from "@/components/home/PriceTeaserCards";
 import { ReviewMarquee } from "@/components/home/ReviewMarquee";
 import { RecordShowcase } from "@/components/home/RecordShowcase";
+import { GuestbookShowcase } from "@/components/home/GuestbookShowcase";
 import { HomePopup } from "@/components/home/HomePopup";
 import Link from "next/link";
 import { fontDisplay, fontSerif } from "@/lib/style";
@@ -245,6 +246,8 @@ export default function HomePage() {
       </section>
 
       <RecordShowcase />
+
+      <GuestbookShowcase />
 
       <section
         id="price"
