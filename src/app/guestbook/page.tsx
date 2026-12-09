@@ -48,7 +48,7 @@ export default function GuestbookIntroPage() {
   const h2 = { fontFamily: fontSerif };
   return (
     <div style={{ width: "100%", overflowX: "hidden", background: "#F3E9EB" }}>
-      <Header />
+      <Header active="guestbook" />
       <main className="gbk">
         <section className="gbk-hero">
           <Eyebrow>QR GUESTBOOK</Eyebrow>
