@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ code: "unauthorized" }, { status: 401 });
   }
 
-  let body: { bookingNo?: string; reason?: string; amount?: unknown; requester?: unknown };
+  let body: { bookingNo?: string; reason?: string; amount?: unknown; requester?: unknown; external?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -59,6 +59,14 @@ export async function POST(req: NextRequest) {
     }
 
     const partial = requestedAmount !== undefined && requestedAmount < reservation.deposit_amount;
+    // external: PG 관리자(이니시스)에서 이미 환불한 건. 포트원에는 요청하지 않고 결제 상태만 맞춘다.
+    if (body.external === true) {
+      const { error } = await db.from("reservations").update({ payment_status: "cancelled" }).eq("id", reservation.id);
+      if (error) throw error;
+      console.log(`[reservations/cancel] ${bookingNo} marked cancelled (refunded outside PortOne)`);
+      return NextResponse.json({ code: "cancelled", refundAmount: partial ? requestedAmount : reservation.deposit_amount });
+    }
+
     const result = await cancelPortOnePayment(reservation.portone_payment_id, reason, {
       amount: partial ? requestedAmount : undefined,
       requester,
