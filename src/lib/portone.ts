@@ -86,7 +86,10 @@ export async function cancelPortOnePayment(
     return {
       ok: false,
       code: data.type ?? `HTTP_${res.status}`,
-      message: data.message ?? `PortOne cancel failed (${res.status})`,
+      // PG사가 거절하면(PG_PROVIDER) 실제 사유는 message가 아니라 pgCode·pgMessage에 온다
+      message: data.pgMessage
+        ? `${data.pgMessage}${data.pgCode ? ` (PG ${data.pgCode})` : ""}`
+        : data.message ?? `PortOne cancel failed (${res.status})`,
     };
   }
 
