@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { sendApprovalResult } from "@/lib/kakaowork";
 import type { ApprovalResponse, ApprovalStatus } from "@/lib/approval-types";
+import { safeEqual } from "@/lib/safe-equal";
 
 /** How long the KakaoWork group has to answer before the request auto-rejects. */
 export const APPROVAL_TTL_MS = 30 * 60 * 1000;
@@ -24,7 +25,7 @@ export function checkApiKey(req: NextRequest): { ok: true } | { ok: false; statu
   if (!expected) {
     return { ok: false, status: 500, message: "APPROVAL_API_KEY is not configured." };
   }
-  if (req.headers.get("authorization") !== `Bearer ${expected}`) {
+  if (!safeEqual(req.headers.get("authorization"), `Bearer ${expected}`)) {
     return { ok: false, status: 401, message: "Unauthorized." };
   }
   return { ok: true };
