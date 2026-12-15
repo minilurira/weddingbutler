@@ -4,6 +4,7 @@ import { snapshotPortOnePayment } from "@/lib/portone";
 import { isPgPaid, isTestTransaction, judge, type DbPaymentStatus, type ReconcileRow } from "@/lib/payment-reconciliation";
 
 import { logError } from "@/lib/error-log";
+import { safeEqual } from "@/lib/safe-equal";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
@@ -20,7 +21,7 @@ export async function GET(req: NextRequest) {
     logError("[payment-reconciliation] ADMIN_API_KEY is not set - refusing all requests.");
     return NextResponse.json({ code: "server_error", message: "server not configured" }, { status: 500 });
   }
-  if ((req.headers.get("authorization") ?? "") !== `Bearer ${apiKey}`) {
+  if (!safeEqual(req.headers.get("authorization"), `Bearer ${apiKey}`)) {
     return NextResponse.json({ code: "unauthorized" }, { status: 401 });
   }
 

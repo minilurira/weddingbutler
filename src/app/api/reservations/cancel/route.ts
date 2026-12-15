@@ -3,6 +3,7 @@ import { supabaseAdmin } from "@/lib/supabase";
 import { cancelPortOnePayment } from "@/lib/portone";
 
 import { logError } from "@/lib/error-log";
+import { safeEqual } from "@/lib/safe-equal";
 export const dynamic = "force-dynamic";
 
 // 어드민 전용: 예약번호로 포트원 결제를 찾아 취소(이니시스 환불)한다.
@@ -19,7 +20,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ code: "server_error", message: "server not configured" }, { status: 500 });
   }
   const auth = req.headers.get("authorization") ?? "";
-  if (auth !== `Bearer ${apiKey}`) {
+  if (!safeEqual(auth, `Bearer ${apiKey}`)) {
     return NextResponse.json({ code: "unauthorized" }, { status: 401 });
   }
 
