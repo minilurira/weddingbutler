@@ -11,7 +11,7 @@ import { IconDownload, IconLock, IconVideo } from './icons';
 import { RecordFooter } from './RecordFrame';
 import { RecordVideos, videosOf } from './RecordVideos';
 
-type Tab = 'summary' | 'list' | 'guestbook';
+type Tab = 'summary' | 'list' | 'guestbook' | 'review';
 
 const PLAN_LABEL = { small: '스몰케어 · 한쪽', standard: '스탠다드 · 한쪽', premium: '프리미엄 · 양가' } as const;
 
@@ -20,7 +20,7 @@ const PLAN_LABEL = { small: '스몰케어 · 한쪽', standard: '스탠다드 ·
  * 스몰은 S17(다운로드 전용)을 따로 렌더할 것 — 서버가 entries를 403으로 막는다(AC-07).
  * payload는 서버에서 권한 검증·마스킹이 끝난 값이어야 한다.
  */
-export function RecordView({ meta, entries, guestbook, initialTab }: RecordPayload & { guestbook?: ReactNode; initialTab?: Tab }) {
+export function RecordView({ meta, entries, guestbook, review, initialTab }: RecordPayload & { guestbook?: ReactNode; review?: ReactNode; initialTab?: Tab }) {
   const [tab, setTab] = useState<Tab>(initialTab ?? 'summary');
   const opened = meta.recordMode === 'opened';
   const premium = meta.plan === 'premium';
@@ -76,6 +76,11 @@ export function RecordView({ meta, entries, guestbook, initialTab }: RecordPaylo
                 방명록
               </button>
             )}
+            {review && (
+              <button role="tab" id="tab-review" aria-controls="panel-review" aria-selected={tab === 'review'} className="wbr-tab" onClick={() => setTab('review')}>
+                후기
+              </button>
+            )}
           </div>
           <div className="wbr-actions">
             {videos.length > 0 && (
@@ -128,6 +133,10 @@ export function RecordView({ meta, entries, guestbook, initialTab }: RecordPaylo
         ) : tab === 'list' ? (
           <div id="panel-list" role="tabpanel" aria-labelledby="tab-list">
             <GuestList entries={entries} opened={opened} showSideFilter={premium} />
+          </div>
+        ) : tab === 'review' ? (
+          <div id="panel-review" role="tabpanel" aria-labelledby="tab-review">
+            {review}
           </div>
         ) : (
           <div id="panel-guestbook" role="tabpanel" aria-labelledby="tab-guestbook">

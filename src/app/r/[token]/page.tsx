@@ -18,6 +18,8 @@ import { isReportHost, recordBasePath } from "@/lib/record-host";
 import { RecordMenu } from "@/components/record/RecordMenu";
 import GuestbookPanel from "@/components/guestbook/GuestbookPanel";
 import { getRecordGuestbook } from "@/lib/guestbook/api";
+import ReviewPanel from "@/components/review/ReviewPanel";
+import { getRecordReview } from "@/lib/review/api";
 import { krDate } from "@/lib/format";
 import type { RecordPayload } from "@/types/record";
 
@@ -88,6 +90,13 @@ export default async function RecordPage({
     // report 도메인에서는 /t/ 주소가 기록 주소로 바뀌므로 감사 페이지 미리보기는 홈페이지 주소로 연다
     const previewUrl = `${isReportHost(host) ? "https://weddingbutler.co.kr" : ""}/t/${gb.guestbookCode}`;
     return <GuestbookPanel info={gb} apiBase={`${base}/guestbook`} previewUrl={previewUrl} downloadUrl={`${base}/guestbook/download${adminQuery}`} canSend={!admin} />;
+  }
+
+  // "후기" 메뉴: 축의 기록이 열린 뒤(예식 후)에만. 불러오지 못하면 메뉴를 숨긴다.
+  async function reviewPanel() {
+    const rv = await getRecordReview(token, viewer);
+    if (rv.state !== "ok") return null;
+    return <ReviewPanel review={rv.review} editable={rv.editable} bodyMin={rv.bodyMin} bodyMax={rv.bodyMax} apiUrl={`${base}/review`} />;
   }
 
   // 예식 전(축의 기록이 열리기 전) 확정 예약: 문자 인증 뒤 방명록 메뉴만 연다 (예약 확정 알림톡이 이 주소로 안내)
@@ -185,14 +194,17 @@ export default async function RecordPage({
         <RecordVideos videos={info.videos ?? []} />
       </>
     );
-    const panel = await guestbookPanel();
+    const [panel, review] = await Promise.all([guestbookPanel(), reviewPanel()]);
+    const items = [
+      { key: "record", label: "축의 기록", content: record },
+      ...(panel ? [{ key: "guestbook", label: "방명록", content: panel }] : []),
+      ...(review ? [{ key: "review", label: "후기", content: review }] : []),
+    ];
     return (
       <>
         {banner}
         <RecordFrame>
-          {panel ? (
-            <RecordMenu initial={payReturn ? "guestbook" : undefined} items={[{ key: "record", label: "축의 기록", content: record }, { key: "guestbook", label: "방명록", content: panel }]} />
-          ) : record}
+          {items.length > 1 ? <RecordMenu initial={payReturn && panel ? "guestbook" : undefined} items={items} /> : record}
         </RecordFrame>
       </>
     );
@@ -200,7 +212,7 @@ export default async function RecordPage({
 
   // 실시간 공유 중에는 화면이 자동으로 새로고침되므로 열람 기록은 남기지 않는다 (새로고침마다 쌓이는 것을 막음)
   const live = info.status === "live";
-  const [payload, panel] = await Promise.all([getRecordPayload(token, viewer, { log: !live }), guestbookPanel()]);
+  const [payload, panel, review] = await Promise.all([getRecordPayload(token, viewer, { log: !live }), guestbookPanel(), reviewPanel()]);
   if (!payload) {
     return (
       <RecordFrame>
@@ -216,7 +228,7 @@ export default async function RecordPage({
     <>
       {banner}
       {live && <LiveRefresh />}
-      <RecordView meta={{ ...payload.meta, downloadUrl, supportPhone: SUPPORT_PHONE }} entries={payload.entries} guestbook={panel ?? undefined} initialTab={payReturn && panel ? "guestbook" : undefined} />
+      <RecordView meta={{ ...payload.meta, downloadUrl, supportPhone: SUPPORT_PHONE }} entries={payload.entries} guestbook={panel ?? undefined} review={review ?? undefined} initialTab={payReturn && panel ? "guestbook" : undefined} />
     </>
   );
 }
