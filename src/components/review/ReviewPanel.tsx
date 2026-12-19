@@ -185,7 +185,8 @@ export default function ReviewPanel({
           {busy ? "저장 중…" : saved ? "후기 고치기" : "후기 남기기"}
         </button>
       )}
-      {saved && (
+      {/* 네이버 버튼은 저장 전에도 항상 보인다 (루리 2026-12-19) */}
+      {NAVER_PLACE_URL && (
         <a
           href={NAVER_PLACE_URL}
           target="_blank"
@@ -196,9 +197,9 @@ export default function ReviewPanel({
           네이버 플레이스에도 후기 남기기
         </a>
       )}
-      {saved && (
-        <div style={{ textAlign: "center", fontSize: 12.5, color: "#999999", marginTop: 8, lineHeight: 1.6 }}>남겨 주시면 다른 예비 부부들께 큰 도움이 돼요.</div>
-      )}
+      <div style={{ textAlign: "center", fontSize: 12.5, color: "#999999", marginTop: 8, lineHeight: 1.6 }}>
+        {saved ? "남겨 주시면 다른 예비 부부들께 큰 도움이 돼요." : "웨딩버틀러 후기를 남긴 뒤 네이버에도 남겨 주세요."}
+      </div>
       {!editable && !published && (
         <div style={{ background: GB.gray, borderRadius: 10, padding: 14, fontSize: 12.5, color: "#777777", lineHeight: 1.7 }}>관리자 미리보기라 보기만 할 수 있어요.</div>
       )}
