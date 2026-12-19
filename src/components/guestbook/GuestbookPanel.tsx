@@ -5,6 +5,7 @@ import type { SetupInfo } from "@/lib/guestbook/api";
 import { resizeToJpeg } from "@/lib/invitation/resize";
 import { GB, Label, Names } from "./ui";
 import ThanksSender from "./ThanksSender";
+import GuestPhotos from "./GuestPhotos";
 
 type Info = Extract<SetupInfo, { state: "ok" }>;
 
@@ -156,13 +157,17 @@ export default function GuestbookPanel({ info, apiBase, previewUrl, downloadUrl,
         </div>
       )}
 
+      {info.started && info.guestPhotos && (
+        <GuestPhotos photos={info.guestPhotos} retentionDays={info.guestPhotoRetentionDays ?? 180} coupleName={info.coupleName || [info.groom, info.bride].filter(Boolean).join("_")} />
+      )}
+
       {info.started && info.thanks && (
         <ThanksSender initial={info.thanks} apiBase={apiBase} canSend={canSend} beforePay={() => (editable ? save(photos, "저장했어요.") : Promise.resolve(true))} />
       )}
 
       <div style={sec}>
         <div style={st}>사진</div>
-        <div style={sd}>최대 {MAX_PHOTOS}장 · 첫 번째 사진이 대표 사진이 되고, 예식장 태블릿 QR 화면에도 나와요(올리지 않으면 예시 사진이 나와요). 화살표로 순서를 바꿀 수 있어요.</div>
+        <div style={sd}>최대 {MAX_PHOTOS}장 · 첫 번째 사진이 대표 사진이 되고, 예식장 태블릿 QR 화면에도 나와요(올리지 않으면 웨딩버틀러 로고가 나와요). 화살표로 순서를 바꿀 수 있어요.</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
           {photos.map((p, i) => (
             <div key={p.path}>
@@ -217,7 +222,7 @@ export default function GuestbookPanel({ info, apiBase, previewUrl, downloadUrl,
       </div>
       <div style={{ background: GB.gray, borderRadius: 10, padding: 14, fontSize: 12.5, color: "#777777", lineHeight: 1.7, marginTop: 18 }}>
         감사 인사를 보내기 전까지 언제든 고칠 수 있어요. 예식이 시작되면 이 메뉴에서 방명록에 동의한 하객분들께 감사 인사를 직접 보낼 수 있어요 (1명당 50원).
-        {!info.started && <><br /><br />예식이 시작되면 이 메뉴에서 하객분들이 남긴 축하 메시지를 보고 엑셀로 내려받을 수 있어요.</>}
+        {!info.started && <><br /><br />예식이 시작되면 이 메뉴에서 하객분들이 남긴 축하 메시지와 직접 찍어 올린 사진을 볼 수 있어요.</>}
       </div>
     </div>
   );
