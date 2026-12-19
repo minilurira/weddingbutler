@@ -7,6 +7,7 @@ import { OpenModalButton } from "@/components/OpenModalButton";
 import { FaqAccordion } from "@/components/home/FaqAccordion";
 import { PriceTeaserCards } from "@/components/home/PriceTeaserCards";
 import { ReviewMarquee } from "@/components/home/ReviewMarquee";
+import { getPublicReviews } from "@/lib/review/api";
 import { RecordShowcase } from "@/components/home/RecordShowcase";
 import { GuestbookShowcase } from "@/components/home/GuestbookShowcase";
 import { HomePopup } from "@/components/home/HomePopup";
@@ -83,7 +84,13 @@ const FAQ_LD = {
 const SEOUL_TAGS = ["강남 · 서초", "송파 · 강동", "여의도 · 영등포", "종로 · 중구", "마포 · 서대문", "용산 · 성동", "노원 · 강북", "그 외 전 지역"];
 const GYEONGGI_TAGS = ["성남 · 분당", "수원 · 용인", "고양 · 파주", "부천 · 광명", "안양 · 과천", "하남 · 남양주", "화성 · 평택", "그 외 전 지역"];
 
-export default function HomePage() {
+// 메인 화면은 10분마다 새로 만든다 (고객 후기 반영)
+export const revalidate = 600;
+
+export default async function HomePage() {
+  // 어드민에서 홈페이지에 올린 실제 고객 후기를 기존 후기 앞에 붙인다 (못 받아 오면 기존 후기만)
+  const reviews = [...(await getPublicReviews()).map(({ quote, who, tag }) => ({ quote, who, tag })), ...REVIEWS];
+
   return (
     <div style={{ width: "100%", overflowX: "hidden", background: "#F3E9EB" }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_LD) }} />
@@ -332,7 +339,7 @@ export default function HomePage() {
             <h2 style={{ fontFamily: fontSerif, fontSize: "clamp(26px,5vw,38px)", fontWeight: 400, margin: 0, letterSpacing: "-0.025em" }}>예식을 마친 부부들의 이야기</h2>
           </Reveal>
         </div>
-        <ReviewMarquee reviews={REVIEWS} />
+        <ReviewMarquee reviews={reviews} />
       </section>
 
       <section id="guide" style={{ padding: "clamp(60px,9vw,100px) clamp(18px,5vw,24px)" }}>
