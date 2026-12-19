@@ -11,9 +11,11 @@ export interface MyReview {
   /** 어드민이 홈페이지 메인에 올림 → 고칠 수 없음 */
   published: boolean;
   updatedAt: string;
+  /** 후기 사진 (없으면 빈 배열, 이전 어드민 응답이면 없음) */
+  photoItems?: { path: string; url: string }[];
 }
 export type ReviewInfo =
-  | { state: "ok"; review: MyReview | null; editable: boolean; bodyMin: number; bodyMax: number }
+  | { state: "ok"; review: MyReview | null; editable: boolean; bodyMin: number; bodyMax: number; maxPhotos?: number }
   | { state: "not_found" }
   | { state: "unavailable" };
 
