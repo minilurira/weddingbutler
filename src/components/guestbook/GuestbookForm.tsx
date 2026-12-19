@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { MARKETING_CONSENT, PRIVACY_CONSENT } from "@/lib/guestbook/consent";
 import { shrinkPhotos, uploadGuestPhotos } from "@/lib/guestbook/guest-photos";
 import { GB, Hero, Label, Logo, Names, Wrap } from "./ui";
+import GuestbookPromo, { GuestbookPromoLine } from "./GuestbookPromo";
 
 type Side = "신랑측" | "신부측";
 
@@ -157,7 +158,7 @@ export default function GuestbookForm({ code, groom, bride, photo }: { code: str
   if (done) {
     return (
       <Wrap style={{ padding: "40px 26px 40px", textAlign: "center" }}>
-        <Logo style={{ marginBottom: 110 }} />
+        <Logo style={{ marginBottom: 80 }} />
         <Label>THANK YOU</Label>
         <div style={{ fontFamily: GB.serif, fontSize: 22, fontWeight: 700, margin: "16px 0 22px", lineHeight: 1.6 }}>방명록이 전해졌어요</div>
         <div style={{ fontFamily: GB.serif, fontSize: 15, lineHeight: 2.1, color: "#555555", whiteSpace: "pre-line" }}>
@@ -182,6 +183,7 @@ export default function GuestbookForm({ code, groom, bride, photo }: { code: str
           </div>
         )}
         <div style={{ fontSize: 12, color: GB.faint, marginTop: 40 }}>이 창은 닫으셔도 됩니다</div>
+        <GuestbookPromo />
       </Wrap>
     );
   }
@@ -227,7 +229,7 @@ export default function GuestbookForm({ code, groom, bride, photo }: { code: str
         <button type="button" disabled={sending} onClick={submit} style={{ width: "100%", marginTop: 22, background: GB.text, color: "#FFFFFF", padding: 16, borderRadius: 28, fontSize: 16, border: 0, cursor: "pointer", fontFamily: "inherit", opacity: sending || !privacy ? 0.45 : 1 }}>
           {sending ? "남기는 중…" : picked.length ? `방명록·사진 ${picked.length}장 남기기` : "방명록 남기기"}
         </button>
-        <div style={{ textAlign: "center", fontSize: 12, color: GB.faint, padding: "26px 0 6px" }}>웨딩버틀러</div>
+        <GuestbookPromoLine />
       </div>
     </Wrap>
   );
