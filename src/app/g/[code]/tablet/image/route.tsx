@@ -3,7 +3,7 @@ import QRCode from "qrcode";
 import { getGuestbook } from "@/lib/guestbook/api";
 import { loadGoogleFont } from "@/lib/guestbook/og-font";
 import { SITE_URL } from "@/lib/seo";
-import { SAMPLE_RATIO, photoPosition, tabletPhoto } from "@/lib/guestbook/sample";
+import { SAMPLE_FOCUS_Y, SAMPLE_RATIO, photoPosition, tabletPhoto } from "@/lib/guestbook/sample";
 
 export const dynamic = "force-dynamic";
 
@@ -20,11 +20,11 @@ export async function GET(req: Request, { params }: { params: { code: string } }
   const photo = tabletPhoto(info.photos, url.origin);
   const pos = photoPosition(info.photos);
   const sample = !info.photos[0];
-  // 이미지 생성기(satori)는 object-position을 제대로 따르지 않아서, 예시 사진은 너비에 맞춰 위쪽 기준으로 직접 자른다
+  // 이미지 생성기(satori)는 object-position을 제대로 따르지 않아서, 예시 사진은 너비에 맞추고 SAMPLE_FOCUS_Y 기준으로 직접 자른다
   const photoBox = (w: number, h: number) =>
     sample ? (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={photo} width={w} height={Math.round(w * SAMPLE_RATIO)} style={{ position: "absolute", top: 0, left: 0 }} alt="" />
+      <img src={photo} width={w} height={Math.round(w * SAMPLE_RATIO)} style={{ position: "absolute", top: -Math.max(0, Math.round((w * SAMPLE_RATIO - h) * SAMPLE_FOCUS_Y)), left: 0 }} alt="" />
     ) : (
       // eslint-disable-next-line @next/next/no-img-element
       <img src={photo} width={w} height={h} style={{ objectFit: "cover", objectPosition: pos }} alt="" />
