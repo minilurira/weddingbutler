@@ -162,7 +162,7 @@ export default function GuestbookPanel({ info, apiBase, previewUrl, downloadUrl,
 
       <div style={sec}>
         <div style={st}>사진</div>
-        <div style={sd}>최대 {MAX_PHOTOS}장 · 첫 번째 사진이 대표 사진이 되고, 예식장 태블릿 QR 화면에도 나와요. 화살표로 순서를 바꿀 수 있어요.</div>
+        <div style={sd}>최대 {MAX_PHOTOS}장 · 첫 번째 사진이 대표 사진이 되고, 예식장 태블릿 QR 화면에도 나와요(올리지 않으면 예시 사진이 나와요). 화살표로 순서를 바꿀 수 있어요.</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
           {photos.map((p, i) => (
             <div key={p.path}>

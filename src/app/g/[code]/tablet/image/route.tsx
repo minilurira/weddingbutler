@@ -3,17 +3,32 @@ import QRCode from "qrcode";
 import { getGuestbook } from "@/lib/guestbook/api";
 import { loadGoogleFont } from "@/lib/guestbook/og-font";
 import { SITE_URL } from "@/lib/seo";
+import { SAMPLE_RATIO, photoPosition, tabletPhoto } from "@/lib/guestbook/sample";
 
 export const dynamic = "force-dynamic";
 
-// 태블릿 QR 화면을 이미지(PNG)로 내려받는다. ?o=landscape(2360×1640) | portrait(1640×2360)
+// 태블릿 QR 화면 이미지(PNG). ?o=landscape(2360×1640) | portrait(1640×2360), ?download=1이면 파일로 받는다.
+// 사진이 없으면 예시 사진을 쓴다 (사진 없는 세로형에서 로고가 이름에 겹치던 배치는 없앰)
 export async function GET(req: Request, { params }: { params: { code: string } }) {
   const info = await getGuestbook(params.code);
   if (info.state !== "ok") return new Response("Not found", { status: info.state === "not_found" ? 404 : 503 });
-  const portrait = new URL(req.url).searchParams.get("o") === "portrait";
+  const url = new URL(req.url);
+  const portrait = url.searchParams.get("o") === "portrait";
+  const download = url.searchParams.get("download") === "1";
   const W = portrait ? 1640 : 2360;
   const H = portrait ? 2360 : 1640;
-  const photo = info.photos[0] ?? "";
+  const photo = tabletPhoto(info.photos, url.origin);
+  const pos = photoPosition(info.photos);
+  const sample = !info.photos[0];
+  // 이미지 생성기(satori)는 object-position을 제대로 따르지 않아서, 예시 사진은 너비에 맞춰 위쪽 기준으로 직접 자른다
+  const photoBox = (w: number, h: number) =>
+    sample ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={photo} width={w} height={Math.round(w * SAMPLE_RATIO)} style={{ position: "absolute", top: 0, left: 0 }} alt="" />
+    ) : (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={photo} width={w} height={h} style={{ objectFit: "cover", objectPosition: pos }} alt="" />
+    );
   const qr = await QRCode.toDataURL(`${SITE_URL}/g/${params.code}`, { margin: 1, width: 900, color: { dark: "#2B2B2BFF", light: "#FFFFFFFF" } });
 
   const names = [info.groom, info.bride].filter(Boolean);
@@ -59,13 +74,10 @@ export async function GET(req: Request, { params }: { params: { code: string } }
     </div>
   );
 
-  const body = !photo ? (
-    <div style={{ display: "flex", width: W, height: H, background: "#FFFFFF", paddingTop: portrait ? 260 : 0 }}>{content(true)}</div>
-  ) : portrait ? (
+  const body = portrait ? (
     <div style={{ display: "flex", flexDirection: "column", width: W, height: H, background: "#FFFFFF" }}>
-      <div style={{ display: "flex", position: "relative", width: W, height: Math.round(H * 0.44) }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo} width={W} height={Math.round(H * 0.44)} style={{ objectFit: "cover", objectPosition: "50% 25%" }} alt="" />
+      <div style={{ display: "flex", position: "relative", width: W, height: Math.round(H * 0.44), overflow: "hidden" }}>
+        {photoBox(W, Math.round(H * 0.44))}
         <div style={{ display: "flex", position: "absolute", left: 0, right: 0, bottom: 0, height: Math.round(H * 0.18), backgroundImage: "linear-gradient(to bottom, rgba(255,255,255,0), #FFFFFF)" }} />
         <div style={{ display: "flex", position: "absolute", top: 90, left: 0, right: 0, justifyContent: "center" }}>{logo("#FFFFFF", false)}</div>
       </div>
@@ -73,9 +85,8 @@ export async function GET(req: Request, { params }: { params: { code: string } }
     </div>
   ) : (
     <div style={{ display: "flex", width: W, height: H, background: "#FFFFFF" }}>
-      <div style={{ display: "flex", position: "relative", width: Math.round(W * 0.512), height: H }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo} width={Math.round(W * 0.512)} height={H} style={{ objectFit: "cover", objectPosition: "50% 25%" }} alt="" />
+      <div style={{ display: "flex", position: "relative", width: Math.round(W * 0.512), height: H, overflow: "hidden" }}>
+        {photoBox(Math.round(W * 0.512), H)}
         <div style={{ display: "flex", position: "absolute", top: 0, bottom: 0, right: 0, width: Math.round(W * 0.16), backgroundImage: "linear-gradient(90deg, rgba(255,255,255,0), #FFFFFF)" }} />
       </div>
       {content(true)}
@@ -84,7 +95,7 @@ export async function GET(req: Request, { params }: { params: { code: string } }
 
   const img = new ImageResponse(body, { width: W, height: H, fonts });
   const headers = new Headers(img.headers);
-  headers.set("Content-Disposition", `attachment; filename="guestbook-qr-${portrait ? "portrait" : "landscape"}.png"`);
+  headers.set("Content-Disposition", `${download ? "attachment" : "inline"}; filename="guestbook-qr-${portrait ? "portrait" : "landscape"}.png"`);
   headers.set("Cache-Control", "no-store");
   return new Response(img.body, { status: 200, headers });
 }
