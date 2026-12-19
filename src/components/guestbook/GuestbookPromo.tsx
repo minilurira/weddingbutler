@@ -9,7 +9,7 @@ const HOME = "/?utm_source=guestbook_form&utm_medium=qr&utm_campaign=guestbook_d
 const HOME_LINE = "/?utm_source=guestbook_form&utm_medium=qr&utm_campaign=guestbook_line";
 
 const POINTS = [
-  ["호텔식 응대", "정장·화이트 글러브 차림의 버틀러가 하객을 맞이해요"],
+  ["호텔식 응대", "정장 차림의 버틀러가 하객을 맞이해요"],
   ["1원까지 정확한 정산", "축의 기록을 신랑측·신부측 엑셀로 드려요"],
   ["QR 방명록 · 감사 인사", "방금 쓰신 이 방명록도 함께 만들어 드려요"],
 ];
@@ -34,6 +34,8 @@ export function GuestbookPromoLine() {
 export default function GuestbookPromo() {
   return (
     <section style={{ padding: "40px 0 10px", borderTop: `1px solid ${GB.line}`, marginTop: 44, textAlign: "left" }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/wb-logo-192.png" alt="웨딩버틀러 로고" width={64} height={64} style={{ display: "block", width: 64, height: 64, borderRadius: 14, margin: "0 auto 10px" }} />
       <Label>WEDDING BUTLER</Label>
       <div style={{ fontFamily: GB.serif, fontSize: 19, fontWeight: 700, textAlign: "center", margin: "14px 0 10px", lineHeight: 1.6 }}>곧 결혼을 앞두고 계신가요?</div>
       <p style={{ textAlign: "center", fontSize: 14, color: "#666666", lineHeight: 1.8, margin: "0 0 18px", wordBreak: "keep-all" }}>축의대는 가족·친구에게 부탁하지 않아도 돼요.<br />이 예식의 축의대도 웨딩버틀러가 맡고 있어요.</p>

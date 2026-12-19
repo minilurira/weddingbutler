@@ -7,7 +7,7 @@ import { GB, Label } from "./ui";
 const HOME = "/?utm_source=thanks_page&utm_medium=alimtalk&utm_campaign=guestbook";
 
 const POINTS = [
-  ["호텔식 응대", "정장·화이트 글러브 차림의 버틀러가 하객을 맞이해요"],
+  ["호텔식 응대", "정장 차림의 버틀러가 하객을 맞이해요"],
   ["1원까지 정확한 정산", "축의 기록을 신랑측·신부측 엑셀로 드려요"],
   ["QR 방명록 · 감사 인사", "지금 보고 계신 이 페이지도 함께 만들어 드려요"],
 ];
@@ -16,6 +16,8 @@ const POINTS = [
 export default function ThanksPromo() {
   return (
     <section style={{ padding: "46px 26px 10px" }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/wb-logo-192.png" alt="웨딩버틀러 로고" width={64} height={64} style={{ display: "block", width: 64, height: 64, borderRadius: 14, margin: "0 auto 10px" }} />
       <Label>WEDDING BUTLER</Label>
       <div style={{ fontFamily: GB.serif, fontSize: 21, fontWeight: 700, textAlign: "center", margin: "14px 0 10px", lineHeight: 1.6 }}>오늘 축의대,<br />웨딩버틀러가 지켰습니다</div>
       <p style={{ textAlign: "center", fontSize: 14, color: "#666666", lineHeight: 1.8, margin: "0 0 22px" }}>곧 결혼을 앞두고 계신가요?<br />축의대는 가족·친구에게 부탁하지 않아도 돼요.</p>
