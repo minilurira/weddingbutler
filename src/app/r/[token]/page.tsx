@@ -96,7 +96,7 @@ export default async function RecordPage({
   async function reviewPanel() {
     const rv = await getRecordReview(token, viewer);
     if (rv.state !== "ok") return null;
-    return <ReviewPanel review={rv.review} editable={rv.editable} bodyMin={rv.bodyMin} bodyMax={rv.bodyMax} apiUrl={`${base}/review`} />;
+    return <ReviewPanel review={rv.review} editable={rv.editable} bodyMin={rv.bodyMin} bodyMax={rv.bodyMax} maxPhotos={rv.maxPhotos ?? 0} apiUrl={`${base}/review`} />;
   }
 
   // 예식 전(축의 기록이 열리기 전) 확정 예약: 문자 인증 뒤 방명록 메뉴만 연다 (예약 확정 알림톡이 이 주소로 안내)
