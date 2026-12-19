@@ -35,7 +35,7 @@ export default async function TabletPreviewPage({ params, searchParams }: { para
         style={{ display: "block", maxWidth: "100%", maxHeight: "calc(100vh - 140px)", width: "auto", height: "auto", aspectRatio: o === "portrait" ? "1640 / 2360" : "2360 / 1640", background: "#FFFFFF", boxShadow: "0 8px 30px rgba(0,0,0,.12)", borderRadius: 6 }}
       />
       <div style={{ fontSize: 12.5, color: GB.muted, textAlign: "center", lineHeight: 1.6 }}>
-        신랑신부가 사진을 올리지 않았으면 예시 사진이 들어가요. 사진을 올리면 첫 번째(대표) 사진으로 바뀌어요.
+        신랑신부가 사진을 올리지 않았으면 웨딩버틀러 로고가 들어가요. 사진을 올리면 첫 번째(대표) 사진으로 바뀌어요.
       </div>
     </main>
   );

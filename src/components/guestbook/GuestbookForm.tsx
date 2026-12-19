@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MARKETING_CONSENT, PRIVACY_CONSENT } from "@/lib/guestbook/consent";
+import { shrinkPhotos, uploadGuestPhotos } from "@/lib/guestbook/guest-photos";
 import { GB, Hero, Label, Logo, Names, Wrap } from "./ui";
 
 type Side = "신랑측" | "신부측";
@@ -47,6 +48,32 @@ function ConsentBox({ c, on, toggle }: { c: typeof PRIVACY_CONSENT; on: boolean;
   );
 }
 
+const PHOTO_MAX = 5;
+
+type Picked = { file: File; url: string };
+
+/** 고른 사진 미리보기 + [사진 선택] 칸 */
+function PhotoPicker({ picked, room, onAdd, onRemove, disabled }: { picked: Picked[]; room: number; onAdd: (files: File[]) => void; onRemove?: (i: number) => void; disabled?: boolean }) {
+  const ref = useRef<HTMLInputElement>(null);
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 8 }}>
+      {picked.map((p, i) => (
+        <div key={p.url} style={{ position: "relative", aspectRatio: "1", borderRadius: 8, background: `#F4F4F4 url(${p.url}) center/cover` }}>
+          {onRemove && (
+            <button type="button" aria-label="사진 빼기" onClick={() => onRemove(i)} style={{ position: "absolute", top: 4, right: 4, width: 22, height: 22, borderRadius: 11, border: 0, background: "rgba(0,0,0,.55)", color: "#FFFFFF", fontSize: 13, lineHeight: "22px", padding: 0, cursor: "pointer" }}>×</button>
+          )}
+        </div>
+      ))}
+      {room > 0 && (
+        <button type="button" disabled={disabled} onClick={() => ref.current?.click()} style={{ aspectRatio: "1", borderRadius: 8, border: "1px dashed #D8D8D8", background: "#FAFAFA", color: "#999999", fontSize: 12, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", cursor: "pointer", fontFamily: "inherit" }}>
+          <span style={{ fontSize: 22, lineHeight: 1 }}>+</span>사진 선택
+        </button>
+      )}
+      <input ref={ref} type="file" accept="image/*" multiple hidden onChange={(e) => { onAdd(Array.from(e.target.files ?? []).slice(0, room)); e.target.value = ""; }} />
+    </div>
+  );
+}
+
 export default function GuestbookForm({ code, groom, bride, photo }: { code: string; groom: string; bride: string; photo: string }) {
   const [side, setSide] = useState<Side | "">("");
   const [name, setName] = useState("");
@@ -56,7 +83,38 @@ export default function GuestbookForm({ code, groom, bride, photo }: { code: str
   const [marketing, setMarketing] = useState(false);
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
-  const [done, setDone] = useState<{ name: string; thanks: boolean } | null>(null);
+  const [done, setDone] = useState<{ name: string; thanks: boolean; token: string; photoCount: number } | null>(null);
+  const [picked, setPicked] = useState<Picked[]>([]);
+  const [photoNote, setPhotoNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const [uploading, setUploading] = useState(false);
+
+  // 미리보기 주소는 화면을 떠날 때 한꺼번에 정리한다
+  const urls = useRef<string[]>([]);
+  useEffect(() => () => urls.current.forEach((u) => URL.revokeObjectURL(u)), []);
+
+  const addPicked = (files: File[]) =>
+    setPicked((cur) => {
+      const added = files.slice(0, PHOTO_MAX - cur.length).map((file) => ({ file, url: URL.createObjectURL(file) }));
+      urls.current.push(...added.map((a) => a.url));
+      return [...cur, ...added];
+    });
+
+  /** 사진을 올리고 결과를 완료 화면에 보여 준다 */
+  async function sendPhotos(token: string, files: File[], before: number) {
+    if (!files.length) return before;
+    setUploading(true);
+    setPhotoNote(null);
+    try {
+      const { count, failed } = await uploadGuestPhotos(code, token, await shrinkPhotos(files));
+      setPhotoNote(failed ? { ok: false, text: `${failed}장은 올리지 못했어요. 다시 올려 주세요.` } : { ok: true, text: `사진 ${count - before}장을 신랑·신부에게 전했어요.` });
+      return count;
+    } catch (e) {
+      setPhotoNote({ ok: false, text: e instanceof Error ? e.message : "사진을 올리지 못했어요." });
+      return before;
+    } finally {
+      setUploading(false);
+    }
+  }
 
   const digits = phone.replace(/[^0-9]/g, "");
 
@@ -73,13 +131,20 @@ export default function GuestbookForm({ code, groom, bride, photo }: { code: str
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ side, name: name.trim(), phone: digits, message, privacy, marketing }),
       });
-      const body = (await res.json().catch(() => ({}))) as { ok?: boolean; name?: string; message?: string; error?: string };
+      const body = (await res.json().catch(() => ({}))) as { ok?: boolean; name?: string; message?: string; error?: string; token?: string; photoCount?: number };
       if (!res.ok || !body.ok) {
         setError(body.message || (body.error === "closed" ? "방명록이 마감됐어요." : "남기지 못했어요. 잠시 후 다시 시도해 주세요."));
         return;
       }
-      setDone({ name: body.name || name.trim(), thanks: true });
+      const token = body.token ?? "";
+      const before = body.photoCount ?? 0;
+      setDone({ name: body.name || name.trim(), thanks: true, token, photoCount: before });
       window.scrollTo(0, 0);
+      if (token && picked.length) {
+        const count = await sendPhotos(token, picked.slice(0, Math.max(0, PHOTO_MAX - before)).map((p) => p.file), before);
+        setDone((d) => (d ? { ...d, photoCount: count } : d));
+        setPicked([]);
+      }
     } catch {
       setError("인터넷 연결을 확인해 주세요.");
     } finally {
@@ -99,7 +164,24 @@ export default function GuestbookForm({ code, groom, bride, photo }: { code: str
           {`${done.name} 님, 함께해 주셔서 감사합니다.\n`}
           {done.thanks ? `예식이 끝나면 ${couple}의\n감사 인사를 카카오톡으로 보내 드릴게요.` : `${couple}에게 마음을 잘 전해 드릴게요.`}
         </div>
-        <div style={{ fontSize: 12, color: GB.faint, marginTop: 60 }}>이 창은 닫으셔도 됩니다</div>
+        {done.token && (
+          <div style={{ marginTop: 40, background: GB.gray, borderRadius: 12, padding: 16, textAlign: "left" }}>
+            <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>예식 사진도 전해 주세요 <span style={{ color: GB.faint, fontWeight: 400, fontSize: 12 }}>{done.photoCount}/{PHOTO_MAX}장</span></div>
+            <div style={{ fontSize: 12.5, color: GB.muted, lineHeight: 1.6, marginBottom: 12 }}>직접 찍은 사진은 신랑·신부에게만 보여요.</div>
+            {uploading ? (
+              <div style={{ fontSize: 13, color: GB.muted, padding: "10px 0" }}>사진을 올리는 중이에요…</div>
+            ) : done.photoCount < PHOTO_MAX ? (
+              <PhotoPicker picked={[]} room={PHOTO_MAX - done.photoCount} onAdd={async (files) => {
+                const count = await sendPhotos(done.token, files, done.photoCount);
+                setDone((d) => (d ? { ...d, photoCount: count } : d));
+              }} />
+            ) : (
+              <div style={{ fontSize: 13, color: GB.muted }}>사진을 모두 올렸어요.</div>
+            )}
+            {photoNote && <div role="status" style={{ fontSize: 13, marginTop: 10, color: photoNote.ok ? "#2F6B4F" : "#C0392B" }}>{photoNote.text}</div>}
+          </div>
+        )}
+        <div style={{ fontSize: 12, color: GB.faint, marginTop: 40 }}>이 창은 닫으셔도 됩니다</div>
       </Wrap>
     );
   }
@@ -133,6 +215,9 @@ export default function GuestbookForm({ code, groom, bride, photo }: { code: str
         <label style={label} htmlFor="gb-msg">축하 메시지 <span style={{ color: GB.faint, fontSize: 12 }}>선택</span></label>
         <textarea id="gb-msg" value={message} maxLength={300} onChange={(e) => setMessage(e.target.value)} rows={3} style={{ ...field, border: "1px solid #E5E5E5", borderRadius: 8, padding: 10, resize: "none" }} />
 
+        <span style={label}>예식 사진 <span style={{ color: GB.faint, fontSize: 12 }}>선택 · 최대 {PHOTO_MAX}장, 신랑·신부에게만 보여요</span></span>
+        <PhotoPicker picked={picked} room={PHOTO_MAX - picked.length} onAdd={addPicked} onRemove={(i) => setPicked((cur) => cur.filter((_, j) => j !== i))} disabled={sending} />
+
         <div style={{ marginTop: 22, background: GB.gray, borderRadius: 10, padding: 14, display: "flex", flexDirection: "column", gap: 10 }}>
           <ConsentBox c={PRIVACY_CONSENT} on={privacy} toggle={() => setPrivacy((v) => !v)} />
           <ConsentBox c={MARKETING_CONSENT} on={marketing} toggle={() => setMarketing((v) => !v)} />
@@ -140,7 +225,7 @@ export default function GuestbookForm({ code, groom, bride, photo }: { code: str
 
         {error && <div role="alert" style={{ marginTop: 14, fontSize: 13, color: "#C0392B", textAlign: "center" }}>{error}</div>}
         <button type="button" disabled={sending} onClick={submit} style={{ width: "100%", marginTop: 22, background: GB.text, color: "#FFFFFF", padding: 16, borderRadius: 28, fontSize: 16, border: 0, cursor: "pointer", fontFamily: "inherit", opacity: sending || !privacy ? 0.45 : 1 }}>
-          {sending ? "남기는 중…" : "방명록 남기기"}
+          {sending ? "남기는 중…" : picked.length ? `방명록·사진 ${picked.length}장 남기기` : "방명록 남기기"}
         </button>
         <div style={{ textAlign: "center", fontSize: 12, color: GB.faint, padding: "26px 0 6px" }}>웨딩버틀러</div>
       </div>

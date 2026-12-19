@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import type { PublicInfo } from "@/lib/guestbook/api";
 import { GB } from "./ui";
-import { photoPosition, tabletPhoto } from "@/lib/guestbook/sample";
+import { LOGO_ICON_PATH, LOGO_PANEL_BG, tabletPhoto } from "@/lib/guestbook/sample";
 
-// 태블릿 QR 화면. 사진이 없으면 예시 사진을 쓴다. 방명록 수를 30초마다 새로 받고, 화면이 꺼지지 않게 한다(Wake Lock, 지원하는 기기만).
+// 태블릿 QR 화면. 사진이 없으면 사진 자리에 웨딩버틀러 로고를 보여 준다. 방명록 수를 30초마다 새로 받고, 화면이 꺼지지 않게 한다(Wake Lock, 지원하는 기기만).
 export default function TabletView({ code, info, qrSvg }: { code: string; info: PublicInfo & { count: number }; qrSvg: string }) {
   const [count, setCount] = useState(info.count);
   const photo = tabletPhoto(info.photos);
@@ -40,7 +40,7 @@ export default function TabletView({ code, info, qrSvg }: { code: string; info: 
   const names = [info.groom, info.bride].filter(Boolean);
 
   return (
-    <main className="gbt" style={{ color: GB.text, background: "#FFFFFF" }}>
+    <main className={photo ? "gbt" : "gbt nophoto"} style={{ color: GB.text, background: "#FFFFFF" }}>
       <style dangerouslySetInnerHTML={{ __html: `
         .gbt{position:fixed;inset:0;display:flex;overflow:hidden}
         .gbt-ph{flex:1.05;position:relative;min-width:0}
@@ -53,6 +53,10 @@ export default function TabletView({ code, info, qrSvg }: { code: string; info: 
         .gbt-qr{width:min(36vh,30vw);aspect-ratio:1;padding:16px;background:#fff;border:1px solid #eee;border-radius:16px;box-shadow:0 6px 30px rgba(0,0,0,.06)}
         .gbt-qr svg{width:100%;height:100%;display:block}
         .gbt-steps{display:flex;gap:26px;flex-wrap:wrap;justify-content:center;margin-top:3vh;font-size:clamp(13px,1.3vw,17px);color:#777}
+        .gbt.nophoto .gbt-ph{background:${LOGO_PANEL_BG};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.2vh}
+        .gbt.nophoto .gbt-ph::after,.gbt.nophoto .gbt-plogo,.gbt.nophoto .gbt-r .gbt-logo{display:none}
+        .gbt-ph .gbt-licon{width:min(24vh,17vw);height:auto;object-fit:contain;border-radius:22%;box-shadow:0 10px 30px rgba(176,86,126,.18)}
+        .gbt-ltext{font-size:clamp(18px,2.4vw,32px);letter-spacing:.32em;color:${GB.text};padding-left:.32em}
         .gbt-steps b{color:${GB.pink};font-family:${GB.latin};font-size:1.2em;margin-right:6px;font-weight:400}
         @media (orientation: portrait){
           .gbt{flex-direction:column}
@@ -62,11 +66,21 @@ export default function TabletView({ code, info, qrSvg }: { code: string; info: 
           .gbt-r{justify-content:flex-start;margin-top:-2vh;flex:1}
           .gbt-r .gbt-logo{display:none}
           .gbt-qr{width:min(30vh,52vw)}
+          .gbt.nophoto .gbt-ph{height:36vh;gap:2.4vh}
+          .gbt.nophoto .gbt-r{margin-top:0;justify-content:center}
+          .gbt-ph .gbt-licon{width:min(17vh,30vw)}
+          .gbt-ltext{font-size:clamp(16px,3.4vw,30px)}
         }
       ` }} />
       <div className="gbt-ph">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo} alt="" style={{ objectPosition: photoPosition(info.photos) }} />
+        {photo ? <img src={photo} alt="" /> : (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="gbt-licon" src={LOGO_ICON_PATH} alt="웨딩버틀러" />
+            <div className="gbt-ltext" style={{ fontFamily: GB.latin }}>WEDDING BUTLER</div>
+          </>
+        )}
         <div className="gbt-plogo" style={{ fontFamily: GB.latin }}>WEDDING BUTLER</div>
       </div>
       <div className="gbt-r">
@@ -80,7 +94,7 @@ export default function TabletView({ code, info, qrSvg }: { code: string; info: 
         </div>
         <div className="gbt-qr" dangerouslySetInnerHTML={{ __html: qrSvg }} />
         <div style={{ fontFamily: GB.serif, fontSize: "clamp(18px,2vw,26px)", marginTop: "3vh" }}>휴대폰 카메라로 QR을 비춰 주세요</div>
-        <div className="gbt-steps"><span><b>1</b>카메라로 QR 찍기</span><span><b>2</b>방명록 작성</span><span><b>3</b>예식 후 감사 인사 도착</span></div>
+        <div className="gbt-steps"><span><b>1</b>카메라로 QR 찍기</span><span><b>2</b>방명록·사진 남기기</span><span><b>3</b>예식 후 감사 인사 도착</span></div>
         {count > 0 && (
           <div style={{ marginTop: "2.4vh", fontSize: "clamp(13px,1.3vw,17px)", color: "#999" }}>
             지금까지 <span style={{ color: GB.pink }}>{count}분</span>이 축하를 남겨 주셨어요

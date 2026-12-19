@@ -57,6 +57,9 @@ export type SetupInfo =
       plan: "small" | "standard" | "premium";
       coupleName: string;
       thanks: ThanksSummary | null;
+      /** 하객이 올린 예식 사진 (예식 시작 후, 올린 순서) */
+      guestPhotos?: { entryId: string; name: string; side: string; path: string; url: string }[];
+      guestPhotoRetentionDays?: number;
     } & PublicInfo)
   | { state: "not_found" }
   | { state: "unavailable" };
