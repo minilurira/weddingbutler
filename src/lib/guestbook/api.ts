@@ -39,6 +39,8 @@ export interface ThanksSummary {
   payerName?: string;
   payerPhone?: string;
 }
+export interface HandoverPerson { side: "신랑측" | "신부측" | "양가 통합" | ""; name: string; relation: string; phone: string }
+export interface HandoverInfo { people: HandoverPerson[]; editable: boolean; savedAt: string | null }
 export interface SetupEntry { id: string; side: string; name: string; message: string; createdAt: string }
 export type SetupInfo =
   | ({
@@ -60,6 +62,8 @@ export type SetupInfo =
       /** 하객이 올린 예식 사진 (예식 시작 후, 올린 순서) */
       guestPhotos?: { entryId: string; name: string; side: string; path: string; url: string }[];
       guestPhotoRetentionDays?: number;
+      /** 예식 후 축의금을 인계받을 분 (예식 시작 전까지 신랑신부가 입력). 어드민이 아직 안 보내면 없음 */
+      handover?: HandoverInfo;
     } & PublicInfo)
   | { state: "not_found" }
   | { state: "unavailable" };
