@@ -17,6 +17,7 @@ import { SESSION_COOKIE, hasCustomerSession, isAdminPreview } from "@/lib/record
 import { isReportHost, recordBasePath } from "@/lib/record-host";
 import { RecordMenu } from "@/components/record/RecordMenu";
 import GuestbookPanel from "@/components/guestbook/GuestbookPanel";
+import HandoverPanel from "@/components/guestbook/HandoverPanel";
 import { getRecordGuestbook } from "@/lib/guestbook/api";
 import ReviewPanel from "@/components/review/ReviewPanel";
 import { getRecordReview } from "@/lib/review/api";
@@ -92,6 +93,17 @@ export default async function RecordPage({
     return <GuestbookPanel info={gb} apiBase={`${base}/guestbook`} previewUrl={previewUrl} downloadUrl={`${base}/guestbook/download${adminQuery}`} canSend={!admin} />;
   }
 
+  // 예식 전 "축의금 인계" 메뉴 (방명록 API가 함께 돌려준다). 아직 입력하지 않았으면 이 메뉴를 먼저 연다
+  async function prepPanels() {
+    const gb = await getRecordGuestbook(token, viewer);
+    if (gb.state !== "ok") return null;
+    const previewUrl = `${isReportHost(host) ? "https://weddingbutler.co.kr" : ""}/t/${gb.guestbookCode}`;
+    const guestbook = <GuestbookPanel info={gb} apiBase={`${base}/guestbook`} previewUrl={previewUrl} downloadUrl={`${base}/guestbook/download${adminQuery}`} canSend={!admin} />;
+    const handover = gb.handover ? <HandoverPanel info={gb.handover} apiUrl={`${base}/handover`} /> : null;
+    const handoverMissing = !!gb.handover && gb.handover.editable && gb.handover.people.some((p) => !p.name);
+    return { guestbook, handover, handoverMissing };
+  }
+
   // "후기" 메뉴: 축의 기록이 열린 뒤(예식 후)에만. 불러오지 못하면 메뉴를 숨긴다.
   async function reviewPanel() {
     const rv = await getRecordReview(token, viewer);
@@ -104,18 +116,18 @@ export default async function RecordPage({
     if (!hasSession) {
       return (
         <RecordFrame>
-          <RecordGate token={token} coupleName="" phoneMasked="" lead="예식 전에는 방명록 메뉴에서 감사 인사 사진·문구를 올릴 수 있어요." />
+          <RecordGate token={token} coupleName="" phoneMasked="" lead="예식 전에는 축의금을 인계받을 분을 정하고, 방명록 메뉴에서 감사 인사 사진·문구를 올릴 수 있어요." />
         </RecordFrame>
       );
     }
-    const panel = await guestbookPanel();
-    if (panel) {
+    const panels = await prepPanels();
+    if (panels) {
       return (
         <>
-          {admin && <div className="wbr-preview-banner" role="note">관리자 미리보기 · 축의 기록이 열리기 전이라 방명록 메뉴만 보여요 (보기 전용)</div>}
+          {admin && <div className="wbr-preview-banner" role="note">관리자 미리보기 · 축의 기록이 열리기 전이라 축의금 인계·방명록 메뉴만 보여요 (보기 전용)</div>}
           <RecordFrame>
             <RecordMenu
-              initial="guestbook"
+              initial={panels.handoverMissing && !payReturn ? "handover" : "guestbook"}
               items={[
                 {
                   key: "record",
@@ -129,7 +141,8 @@ export default async function RecordPage({
                     </div>
                   ),
                 },
-                { key: "guestbook", label: "방명록", content: panel },
+                ...(panels.handover ? [{ key: "handover", label: "축의금 인계", content: panels.handover }] : []),
+                { key: "guestbook", label: "방명록", content: panels.guestbook },
               ]}
             />
           </RecordFrame>
