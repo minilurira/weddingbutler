@@ -3,12 +3,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { fontDisplay, fontSerif } from "@/lib/style";
-import { SHOW_CEO } from "@/lib/seo";
+import { SHOW_CEO, NAVER_BLOG_URL } from "@/lib/seo";
 import { useReservation } from "@/components/ReservationProvider";
 import { trackKakaoChatClick } from "@/lib/analytics";
 import { FloatingCta, KakaoIcon, KAKAO_CHAT_URL } from "@/components/FloatingCta";
 
-type NavKey = "service" | "pricing" | "guestbook" | "ceo" | "invitation" | "myinvitation" | "contact" | "lookup";
+type NavKey = "service" | "pricing" | "guestbook" | "ceo" | "invitation" | "myinvitation" | "contact" | "lookup" | "blog";
 interface NavItem { href: string; label: string; key: NavKey; external?: boolean; children?: { href: string; label: string; key: NavKey }[] }
 
 // "무료 청첩장" 아래에 "내 청첩장"(만든 청첩장 관리·대시보드)을 하위 메뉴로 둔다
@@ -26,6 +26,8 @@ const NAV: NavItem[] = [
       { href: "/invitation/new", label: "내 청첩장", key: "myinvitation" },
     ],
   },
+  // 블로그 후기: 네이버 블로그를 새 탭으로 연다 (카카오 클릭 집계와 분리)
+  { href: NAVER_BLOG_URL, label: "블로그 후기", key: "blog", external: true },
   // 문의는 카카오톡 채널로만 받는다 → 메뉴에서 바로 채널 채팅을 연다
   { href: KAKAO_CHAT_URL, label: "문의하기", key: "contact", external: true },
   { href: "/reservation/lookup", label: "예약조회", key: "lookup" },
@@ -125,7 +127,7 @@ export function Header({ active }: { active?: NavKey }) {
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => trackKakaoChatClick("nav")}
+                  onClick={item.key === "contact" ? () => trackKakaoChatClick("nav") : undefined}
                   style={{ color: active === item.key ? "#A9647E" : "#473A3F", whiteSpace: "nowrap" }}
                 >
                   {item.label}
@@ -238,7 +240,7 @@ export function Header({ active }: { active?: NavKey }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => {
-                    trackKakaoChatClick("nav_mobile");
+                    if (item.key === "contact") trackKakaoChatClick("nav_mobile");
                     setMenuOpen(false);
                   }}
                   style={{ padding: "16px 4px", fontSize: 16, color: "#473A3F", borderBottom: "1px solid #EBDCE0" }}
