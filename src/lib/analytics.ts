@@ -87,6 +87,11 @@ export function trackKakaoChatClick(location: string) {
   gtag("event", "kakao_chat_click", { location });
 }
 
+/** 공식 인스타그램 링크 클릭 (location: home_video) */
+export function trackInstagramClick(location: string) {
+  gtag("event", "instagram_click", { location });
+}
+
 // ── 예약 퍼널 ──────────────────────────────────────────────
 // 예약 창을 연 뒤 어디까지 왔는지 단계별로 보낸다. 한 번 열 때 단계마다 한 번만 보낸다(ReservationModal).
 // 어드민 유입·검색의 "예약 퍼널" 카드가 이벤트 이름으로 집계하므로 이름을 바꾸면 어드민도 같이 바꾼다.

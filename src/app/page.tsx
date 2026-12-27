@@ -10,6 +10,7 @@ import { ReviewMarquee } from "@/components/home/ReviewMarquee";
 import { getPublicReviews } from "@/lib/review/api";
 import { RecordShowcase } from "@/components/home/RecordShowcase";
 import { GuestbookShowcase } from "@/components/home/GuestbookShowcase";
+import { FieldVideoShowcase } from "@/components/home/FieldVideoShowcase";
 import { HomePopup } from "@/components/home/HomePopup";
 import Link from "next/link";
 import { fontDisplay, fontSerif } from "@/lib/style";
@@ -226,6 +227,8 @@ export default async function HomePage() {
           </Reveal>
         </div>
       </section>
+
+      <FieldVideoShowcase />
 
       <section id="flow" style={{ padding: "clamp(64px,10vw,110px) clamp(18px,5vw,24px)", backgroundColor: "#FFFFFFBC" }}>
         <div style={{ maxWidth: 1180, margin: "0 auto" }}>
