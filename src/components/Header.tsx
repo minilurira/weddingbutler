@@ -11,21 +11,12 @@ import { FloatingCta, KakaoIcon, KAKAO_CHAT_URL } from "@/components/FloatingCta
 type NavKey = "service" | "pricing" | "guestbook" | "ceo" | "invitation" | "myinvitation" | "contact" | "lookup" | "blog";
 interface NavItem { href: string; label: string; key: NavKey; external?: boolean; children?: { href: string; label: string; key: NavKey }[] }
 
-// "무료 청첩장" 아래에 "내 청첩장"(만든 청첩장 관리·대시보드)을 하위 메뉴로 둔다
+// 무료 청첩장은 GNB에서 뺐다(/invitation 페이지·사이트맵·내부 링크는 유지 → 검색·링크로 진입)
 const NAV: NavItem[] = [
   { href: "/service", label: "서비스", key: "service" },
   { href: "/pricing", label: "가격안내", key: "pricing" },
   { href: "/guestbook", label: "QR 방명록", key: "guestbook" },
   ...(SHOW_CEO ? [{ href: "/ceo", label: "대표버틀러 소개", key: "ceo" } as const] : []),
-  {
-    href: "/invitation",
-    label: "무료 청첩장",
-    key: "invitation",
-    children: [
-      { href: "/invitation", label: "무료 청첩장 소개", key: "invitation" },
-      { href: "/invitation/new", label: "내 청첩장", key: "myinvitation" },
-    ],
-  },
   // 블로그 후기: 네이버 블로그를 새 탭으로 연다 (문의는 상단 카카오 버튼·플로팅 CTA로 받는다)
   { href: NAVER_BLOG_URL, label: "블로그 후기", key: "blog", external: true },
   { href: "/reservation/lookup", label: "예약조회", key: "lookup" },
