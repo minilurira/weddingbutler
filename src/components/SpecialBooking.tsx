@@ -190,6 +190,9 @@ export default function SpecialBooking({ token, amount, label }: { token: string
 
       <div style={divider} />
       <div style={eyebrow}>STEP 2 · 예식 시간</div>
+      <p style={{ fontSize: 13, lineHeight: 1.6, color: "#7A6670", margin: "0 0 14px" }}>
+        예식 <b style={{ color: "#A9647E" }}>시작 시간</b>을 선택해 주세요. 버틀러가 예식 1시간 전에 도착해 축의대 접수를 준비하고 진행합니다. (예: 12:00 예식이면 11:00 도착)
+      </p>
       {!day && <p style={{ fontSize: 13.5, color: "#9A8189", margin: 0 }}>먼저 예식 날짜를 선택해 주세요.</p>}
       {day && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(92px,1fr))", gap: 8 }}>
